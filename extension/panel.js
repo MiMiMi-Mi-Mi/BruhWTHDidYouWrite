@@ -171,6 +171,15 @@
       const header = el("header","",el("div","row brand",logo,"QuilleX"),
         select("Text language",{auto:"Auto",en:"English",de:"Deutsch"},p.language,language=>cb.set({language})),
         el("span","line"),btn("Settings","icon",cb.settings,icon("settings",18)),btn("Close (Esc)","icon",cb.close,icon("close",18)));
+      const names={local:'Local',openai:'OpenAI',deepseek:'DeepSeek',claude:'Claude',gemini:'Gemini',none:'No AI'};
+      const choices={local:names.local};
+      for (const id of Object.keys(p.ai?.entries || {})) choices[id]=names[id];
+      if (p.provider==='none') choices.none=names.none;
+      const provider=select('AI provider for this selection',choices,p.provider || 'local',value=>cb.provider(value));
+      provider.disabled=loading;
+      provider.style.color=p.provider && p.provider!=='local'?'#ffcd91':'#83ebc7';
+      provider.style.maxWidth='100px';
+      header.insertBefore(provider,header.children[1]);
       function pill(key) {
         const on = !rewrite && p[key];
         return press(btn(cap(key),"pill",()=>cb.set(rewrite ? {mode:"proofread",spelling:key==="spelling",grammar:key==="grammar"} : {mode:"proofread",[key]:!on}),icon(on?"check":"plus",14),cap(key)),on);
@@ -234,7 +243,7 @@
         if (step) details.querySelectorAll(".icon")[step===1?1:0]?.focus({preventScroll:true});
       }
       if (loading || error) {
-        const msg = el("div","message"+(error?" error":""),error || (rewrite?"Rewriting locally…":"Checking locally…"));
+        const msg = el("div","message"+(error?" error":""),error || ((rewrite?"Rewriting":"Checking") + (p.provider && p.provider!=="local"?" with "+names[p.provider]+"…":" locally…")));
         msg.setAttribute("role",error?"alert":"status");
         if (error) msg.append(el("div","row",btn("Retry","",cb.retry,"Retry"),btn("Open settings","",cb.settings,"Settings")));
         else {

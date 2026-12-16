@@ -34,8 +34,9 @@
     return;
   }
   const prefs = await browser.storage.local.get({spelling:true,grammar:true,wordLists:true,mode:'proofread',
-    view:'changes',language:'auto',explain:'auto',style:'Natural',instructions:'',device:'cpu',dictionary:[]});
+    ai:{active:'local',entries:{}},view:'changes',language:'auto',explain:'auto',style:'Natural',instructions:'',device:'cpu',dictionary:[]});
   if (!alive) return;
+  prefs.provider=prefs.ai.active;
   const {text,rect} = selection;
   const state = {text,prefs,edits:[],corrected:text,error:'',notice:'',loading:false};
   const cache = new Map();
@@ -100,7 +101,7 @@
     catch {state.notice='Settings could not be saved.';draw();return false;}
     return true;
   }
-  function key() {return JSON.stringify([prefs.mode,prefs.language,prefs.mode==='rewrite'?prefs.style:'']);}
+  function key() {return JSON.stringify([prefs.provider,prefs.mode,prefs.language,prefs.mode==='rewrite'?prefs.style:'']);}
   async function check() {
     current = key();
     state.error='';state.notice='';
@@ -113,7 +114,7 @@
     const snapshot = {...prefs};
     const {mode,language,explain,style,instructions,device} = snapshot;
     try {
-      const result = await browser.runtime.sendMessage({type:'check',wordLists:snapshot.wordLists,request:{text,mode,language,explain,style,
+      const result = await browser.runtime.sendMessage({type:'check',provider:snapshot.provider,wordLists:snapshot.wordLists,request:{text,mode,language,explain,style,
         instructions: instructions + ' Read the whole draft before editing. Use context across sentences and paragraphs to resolve references and intended meaning. Preserve the writer’s tone and every paragraph break.' + (mode==='proofread'
           ? ' Check each sentence for run-ons, missing or misplaced commas, periods and hyphens, missing sentence boundaries, capitalization and apostrophes. Keep edits short and within one line. Preserve slang and shortcut names.'
           : ' Keep every line break and blank line in its original position.' + ({
@@ -132,7 +133,8 @@
         if (mode!=='proofread') throw problem;
         edits=QuillEdits.parse(text,{edits:[]},snapshot,spell);
         if (!edits.length) throw problem;
-        message='AI check incomplete. Showing local spelling and rules only.';
+        message=(snapshot.provider!=='local' && result?.error ? result.error+' ' : '')+
+          'AI check incomplete. Showing local spelling and rules only.';
       }
       // Preserve a standalone spelling option when a wider grammar
       // suggestion is disabled. Only one version is active at a time.
@@ -169,6 +171,11 @@
     close:()=>close(),apply,copy,ignore,retry:check,
     settings(){close();browser.runtime.sendMessage({type:'settings'});},
     toggle(id){const edit=state.edits.find(e=>e.id===id);edit.rejected=!edit.rejected;draw();},
+    provider(value){
+      if (busy) return;
+      prefs.provider=value;
+      check();
+    },
     set(change){
       if ((change.spelling ?? prefs.spelling) === false && (change.grammar ?? prefs.grammar) === false) {
         state.notice='Keep at least one proofreading check enabled.';

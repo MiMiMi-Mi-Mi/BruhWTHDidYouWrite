@@ -22,7 +22,7 @@ function fixture(){
       ports.push(port);return port;
     }}
   };
-  vm.runInNewContext(source,{browser,AbortController,setTimeout,clearTimeout});
+  vm.runInNewContext(source,{browser,AbortController,setTimeout,clearTimeout,crypto:require('node:crypto')});
   return {browser,sent,injected,ports,send:browser.runtime.onMessage.emit};
 }
 test('Only the configured command injects code in the active tab',async()=>{
@@ -63,4 +63,49 @@ test('Disconnect releases the native port without hanging the next check',async(
   const retry=send(request,sender);
   send({type:'cancel'},sender);
   assert.match((await retry).error,/canceled/);
+});
+
+function connectedFixture(){
+  const ctx=fixture(), {browser}=ctx;
+  let stored={};
+  browser.storage={local:{get:async k=>structuredClone(typeof k==='string'?stored:{...k,...stored}),
+    set:async v=>{stored=structuredClone(v);}}};
+  browser.permissions={contains:async()=>true};
+  browser.runtime.getURL=file=>'moz-extension://unit/'+file;
+  browser.runtime.sendNativeMessage=async (host,msg)=>{
+    if (msg.ping) return {error:'No model'};
+    if (msg.cloud.action==='connect') return {ok:true,models:['deepseek-v4-flash']};
+    return {ok:true};
+  };
+  return {...ctx,settings:{...sender,url:browser.runtime.getURL('options.html')+'#model'},read:()=>stored};
+}
+const connect={type:'provider',action:'connect',provider:'deepseek',key:'unit-test-only'};
+test('Only extension settings can update keys. Backing storage contains no key',async()=>{
+  const {send,settings,read,browser}=connectedFixture();
+  assert.equal(send(connect,{...sender,url:'https://example.org/'}),undefined);
+  assert.equal(send(connect,{...settings,frameId:2}),undefined);
+  assert.equal(send({...request,request:{...request.request,cloud:connect}},sender),undefined);
+  browser.permissions.contains=async()=>false;
+  assert.ok((await send(connect,settings)).error);
+  browser.permissions.contains=async()=>true;
+  assert.ok((await send(connect,settings)).ok);
+  assert.equal(JSON.stringify(read()).includes(connect.key),false);
+  assert.equal(read().ai.active,'deepseek');
+});
+test('Cloud is isolated from custom instructions and dictionary and disconnect cancels',async()=>{
+  const {send,settings,read,sent,ports}=connectedFixture();
+  await send(connect,settings);
+  const remote={...request,provider:'deepseek',request:{...request.request,instructions:'private notes',protected:['test-entry']}};
+  const result=send(remote,sender);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(sent[0].cloud.provider,'deepseek');
+  assert.equal(sent[0].cloud.request.text,'selected');
+  assert.doesNotMatch(JSON.stringify(sent),/private notes|test-entry|unit-test-only/);
+  const off=await send({...connect,action:'disconnect'},settings);
+  assert.equal(off.ok,true);
+  assert.equal(read().ai.active,'none');
+  assert.ok(ports[0].closed);
+  assert.match((await result).error,/canceled/);
+  assert.ok((await send(remote,sender)).error);
+  assert.equal(sent.length,1);
 });

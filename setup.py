@@ -44,6 +44,11 @@ def main():
     if sys.version_info < (3, 11) or not hasattr(tarfile, "data_filter"):
         raise SystemExit("Use Python 3.12 or newer.")
     os.umask(0o077)
+    if sys.argv[1:] == ["--cloud-only"]:
+        installer = Path(__file__).resolve().parent / "native/install.py"
+        return subprocess.call([sys.executable, "-I", installer, "--cloud-only"])
+    if len(sys.argv) != 1:
+        raise SystemExit("Usage: python3 -I setup.py [--cloud-only]")
     BASE.mkdir(parents=True, exist_ok=True)
     install_engine()
     installer = Path(__file__).resolve().parent / "native/install.py"

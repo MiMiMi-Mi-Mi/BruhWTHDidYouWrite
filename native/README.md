@@ -1,4 +1,8 @@
-# Local engine for QuilleX
+# QuilleX helper
+
+For API providers use the [cloud-only setup](../README.md#cloud-only-setup-or-helper-upgrade). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
+
+## Optional local engine
 
 For the standard Linux desktop Firefox package and Python 3.11+ at `/usr/bin/python3`. Run the following from the extracted project root as your desktop user. The installer targets the regular Firefox profile location. Sandboxed Firefox builds, including Flatpak and Snap, may need additional host integration.
 

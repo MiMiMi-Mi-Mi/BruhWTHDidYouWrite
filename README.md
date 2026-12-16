@@ -5,9 +5,9 @@
 
 QuilleX checks English and German writing on demand in Firefox for Linux x86-64. Select a passage and press **Ctrl+Shift+Space** (customizable) to review spelling, grammar or a rewrite. Switch checks instantly and compare the suggested changes before applying them.
 
-- **Local processing.** The selected text and check preferences go to a local helper running Qwen through llama.cpp. No cloud AI account or always-on model server is required.
+- **Local processing by default.** The selected text and check preferences go to a local helper running Qwen through llama.cpp. No cloud AI account or always-on model server is required.
 - **Personal dictionary.** Protect names, prefer specific spellings or flag words for review.
-- **Compatibility.** Firefox 140 or newer on Linux x86-64. The initial setup downloads the runtime and model. The unsigned extension is for temporary loading in standard Firefox.
+- **Compatibility.** Firefox 140 or newer on Linux x86-64. The local AI setup downloads the runtime and model. The unsigned extension is for temporary loading in standard Firefox.
 
 [Installation](#install-on-arch-based-linux) · [Privacy](#performance-and-privacy) · [Limitations](#limitations-and-recovery) · [Tests](#development)
 
@@ -18,6 +18,26 @@ Run the following command from the project root to create QuilleX-unsigned.zip f
 ```sh
 python3 package.py
 ```
+
+## 1.1.0 · AI Provider
+
+**Local AI remains the default.** Choose between the local Linux model and optional DeepSeek, OpenAI, Claude or Gemini APIs. Cloud checks send selected text to the provider and can incur charges. Read the [privacy notice](PRIVACY.md) before connecting. API access and billing are separate from chat subscriptions.
+
+### Cloud-only setup or helper upgrade
+
+1. Extract the source archive on Linux. Install the distribution package providing /usr/bin/secret-tool (libsecret on Arch, libsecret-tools on Debian) and enable an unlocked Secret Service keyring. QuilleX refuses plaintext storage.
+2. Run the following in the project directory as your desktop user. It registers the helper without downloading llama.cpp or model weights. Existing local model configuration is preserved.
+
+```sh
+python3 -I setup.py --cloud-only
+python3 package.py
+```
+
+3. Load QuilleX-unsigned.zip through about:debugging or reload the updated extension. For temporary installations, back up your dictionary and settings first. Reconnect credentials separately.
+4. Open **Settings → AI Provider**. Select a service, follow **Get an API key**, paste the key and click **Connect**. Allow Firefox's authentication permission if prompted. Connection checks model-list access. It cannot verify sufficient credits or access to every listed model. Use a dedicated API key with model listing and text generation permissions.
+5. The key field disappears after success. Pick a model or keep the suggested one. Choose **Use provider** to reactivate an existing connection. The popup selector switches for the current review only. **Disconnect** deletes the stored key for that service and returns to a configured local model if available. Otherwise choose a provider.
+
+No API keys are needed for development tests. Run `python3 -B native/test_cloud.py` for offline transport and credential tests. Real service availability and desktop keyring behavior depend on your setup.
 
 ## 1.0.3 · Punctuation
 
@@ -33,11 +53,11 @@ Spelling covers typos, capitalization and dictionary rules. Grammar covers contr
 
 The model can mislabel mixed edits. QuilleX separates word-level fixes from broader changes where the mapping is clear. Ambiguous replacements are treated as grammar. Known compounds, proper names and unlisted typos can still need review. Some grammar suggestions are optional clarity improvements. See tests/modes.test.js and tests/test_review.py for the regression cases.
 
-## Release 1.0.3 · Firefox Stable
+## Release 1.1.0 · Firefox Stable
 
-The build is unsigned. See PRUEFBERICHT.md for installation and signing. For permanent installation use the signed XPI from Mozilla instead of step 3 below. Never upload the full project or personal backups. The ZIP submitted to Mozilla is QuilleX-unsigned.zip. Personal communications and website content are declared because selected drafts may be sent outside Firefox to the local native application. No cloud API is used.
+The build is unsigned. See PRUEFBERICHT.md for installation and signing. For permanent installation use the signed XPI from Mozilla instead of step 3 below. Never upload the full project or personal backups. The ZIP submitted to Mozilla is QuilleX-unsigned.zip. Personal communications and website content are declared because selected drafts may be sent outside Firefox to the local native application. Cloud processing requires an explicit connection and optional Firefox authentication permission.
 
-## Migrate from a temporary build through 1.0.0
+## Migrate from a temporary build through 1.0.3
 
 The model is unchanged. Refresh the helper with setup.py for the updated proofreading prompt. Replace the old QuilleX-unsigned.zip with this version at the same path and use Reload in about:debugging#/runtime/this-firefox. If you loaded the manifest directly, replace the extension folder instead. Refresh the target website after saving any draft. Once the new settings page is available, choose Writing → Back up before removing the temporary add-on. After installing the signed XPI use Writing → Restore. The backup contains your personal instructions. Export the dictionary before uninstalling any older copy.
 
@@ -55,9 +75,11 @@ The preview combines validated suggestions, respects protected terms, avoids dou
 
 QuilleX preserves selected paragraphs and line breaks in plain editable text. It checks every selected slice before applying changes in place. If the draft or line layout changes, use Copy or recheck. Rich formatting, tables and embedded items may still require Copy. Multi-paragraph edits use an input event with direct text updates, so undo depends on the editor. Firefox integration tests used a local ProseMirror fixture and simulated AI responses. The live ChatGPT composer was not tested. See PRUEFBERICHT.md for the additional packaged Firefox test with the real local model.
 
-English checks cover lowercase pronouns, common missing apostrophes and keyboard shortcut notation. Grammar suggestions depend on the local model. The extension leaves the configured shortcut alone.
+English checks cover lowercase pronouns, common missing apostrophes and keyboard shortcut notation. Grammar suggestions depend on the chosen model. The extension leaves the configured shortcut alone.
 
 ## Install on Arch-based Linux
+
+For the local model, follow these instructions. For cloud-only use, follow the shorter setup above.
 
 1. Extract the entire project archive. Open a terminal in the folder containing this README. Use your regular account. You need Python 3.12+, standard Firefox 140+ and about 3 GB of free disk space.
 2. Run the following once. This downloads a pinned CPU build of llama.cpp from GitHub and Qwen3 4B Instruct 2507 Q4_K_M from Hugging Face, checks each SHA-256 digest and registers the local helper.
@@ -67,7 +89,7 @@ python3 -I setup.py
 ```
 
 3. Open **about:debugging#/runtime/this-firefox** in Firefox. Choose **Load Temporary Add-on** and select **QuilleX-unsigned.zip** inside the extracted folder. Leave that inner ZIP intact. Alternatively select **extension/manifest.json**.
-4. Open **Extensions → QuilleX** in the toolbar. Under **Local AI**, choose **Test connection**. This verifies the registration and paths. Leave CPU selected for the bundled setup.
+4. Open **Extensions → QuilleX** in the toolbar. Under **AI Provider → Local AI**, choose **Test connection**. This verifies the registration and paths. Leave CPU selected for the bundled setup.
 5. On a regular site, select “I realy like this app. It work well.” in a text box. Press **Ctrl+Shift+Space**. Use **Ctrl+Enter** to apply or **Esc** to dismiss. The extension won't send your message. If your desktop intercepts the shortcut, click the shortcut in **Writing** and record a new one.
 
 **After restarting Firefox**, temporary extensions must be loaded again. Firefox controls shortcut persistence. QuilleX stores preferences and dictionary entries in local extension storage. Temporary installs and removal can lose data. Back up your dictionary with Export. For a permanent install on release Firefox, submit just **QuilleX-unsigned.zip** for [unlisted signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/) through your Mozilla developer account, then install the signed XPI. This sends the extension source to Mozilla. No upload or signing is performed by setup. Keep the extension ID unchanged.
@@ -78,15 +100,15 @@ python3 -I setup.py
 - **Corrected** shows exactly what Apply will insert. **Learn** lists the edits and explanations. Review generated explanations for accuracy.
 - Spelling and grammar switches filter the same result locally. At least one stays on. Rewrite and changes to tone or language can request fresh inference. The last settings are remembered. Close and reopen the review after editing settings in another tab.
 - The dictionary supports protected words, preferred spelling and flagged expressions with an optional replacement. Flag-only entries leave the text intact. Dictionary matches are case-insensitive, with whole-word boundaries. Code in backticks and recognized links take precedence.
-- Choose explanation language separately from writing language. Set it explicitly for German explanations. Use custom instructions for style, for example “Keep casual slang. Explain the specific rule in one sentence.” Avoid putting secrets in preferences.
+- Choose explanation language separately from writing language. Set it explicitly for German explanations. Use custom instructions for local AI style, for example “Keep casual slang. Explain the specific rule in one sentence.” Avoid putting secrets in preferences.
 
 ## Performance and privacy
 
 No page scripts are injected until the configured command. Only the top frame is supported. Firefox gives temporary tab access through activeTab. There are no host permissions for websites, continuous content scripts, clipboard reads or telemetry. The editor uses a closed shadow root to limit styling conflicts. The host page can still interfere with its own UI.
 
-Form controls expose selected text via offsets into their value. QuilleX slices the value immediately and keeps only the selection. It checks field metadata to skip recognizable password, payment and one-time-code fields. Never intentionally select secrets. Only the selection, matching protected strings, spelling hints, modes, language and your instructions are passed to the local process. Text is not saved by QuilleX. Copy writes to the system clipboard and may be retained by clipboard managers. Websites may save applied text.
+Form controls expose selected text via offsets into their value. QuilleX slices the value immediately and keeps only the selection. It checks field metadata to skip recognizable password, payment and one-time-code fields. Never intentionally select secrets. In local mode only the selection, matching protected strings, spelling hints, modes, language and your instructions are passed to the local process. Text is not saved by QuilleX. Copy writes to the system clipboard and may be retained by clipboard managers. Websites may save applied text.
 
-A keyboard command injects the UI, which uses nativeMessaging to invoke the registered helper. The helper loads the local model on demand and exits after responding. Dismissing a running check requests disconnection. Process shutdown can take several seconds. There is a 120-second timeout. No AI process is required while reading results. Normal OS disk caches may remain. The initial setup uses the network. The official CPU build and model are separate dependencies. The extension itself performs no remote requests.
+A keyboard command injects the UI, which uses nativeMessaging to invoke the registered helper. In local mode the helper loads the model on demand and exits after responding. Dismissing a running check requests disconnection. Process shutdown can take several seconds. There is a 120-second timeout. No AI process is required while reading results. Normal OS disk caches may remain. The initial setup uses the network. The official CPU build and model are separate dependencies. Cloud mode instead sends selected text through the helper to the chosen service. See [privacy](PRIVACY.md).
 
 ## Limitations and recovery
 

@@ -352,7 +352,7 @@ $('backup').onclick=async()=>{
   try {
     const command=(await browser.commands.getAll()).find(c=>c.name===commandName);
     const data={format:'QuilleX/1',shortcut:command.shortcut || '',settings:await browser.storage.local.get(defaults)};
-    readBackup(data);
+    data.settings=readBackup(data);
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
     link.download='QuilleX-backup.json';

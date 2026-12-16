@@ -81,14 +81,74 @@ function infer(request,signal) {
   }).catch(()=>({error:'Could not start the local helper.'}));
 }
 
-async function checkDraft(request,id,wordLists) {
+const providers = ['deepseek','openai','claude','gemini'];
+const auth = {data_collection:['authenticationInfo']};
+let changing = false;
+async function credentialsAllowed() {
+  return browser.permissions.contains(auth).catch(()=>false);
+}
+async function configure(message) {
+  if (changing) return {error:'Another provider change is in progress.'};
+  changing=true;
+  try {
+    const {provider,action,model}=message;
+    if (!providers.includes(provider) && provider!=='local') return {error:'Invalid provider.'};
+    const {ai}=await browser.storage.local.get({ai:{active:'local',entries:{}}});
+    const existing=ai.entries[provider];
+    if (action==='activate' && (existing || provider==='local')) {
+      if (existing && !await credentialsAllowed()) return {error:'Allow authentication in Firefox to use this provider.'};
+      ai.active=provider;
+    } else if (action==='model' && existing?.models.includes(model)) {
+      existing.model=model;
+    } else if (action==='connect' && providers.includes(provider)) {
+      if (!await credentialsAllowed()) return {error:'Firefox authentication permission is required.'};
+      const profile=ai.profile || crypto.randomUUID().replaceAll('-','');
+      if (!ai.profile) {
+        ai.profile=profile;
+        await browser.storage.local.set({ai});
+      }
+      const result=await browser.runtime.sendNativeMessage(host,{cloud:{action,provider,profile,key:message.key}});
+      if (!result?.ok || !result.models?.length) return {error:result?.error || 'Update the QuilleX helper first.'};
+      ai.entries[provider]={models:result.models,model:result.models[0]};
+      ai.active=provider;
+    } else if (action==='disconnect' && existing) {
+      for (const cancel of pending.values()) cancel();
+      const result=await browser.runtime.sendNativeMessage(host,{cloud:{action,provider,profile:ai.profile}});
+      if (!result?.ok) return {error:result?.error || 'Unable to remove the key.'};
+      delete ai.entries[provider];
+      if (ai.active===provider) {
+        const local=await browser.runtime.sendNativeMessage(host,{ping:true}).catch(()=>null);
+        ai.active=local?.ok?'local':'none';
+      }
+    } else return {error:'That connection changed. Reopen settings.'};
+    await browser.storage.local.set({ai});
+    return {ok:true,ai};
+  } catch {
+    return {error:'Could not update the connection. Check the helper, keyring and Firefox storage.'};
+  } finally {changing=false;}
+}
+
+async function remoteRequest(request, provider, signal) {
+  const {ai}=await browser.storage.local.get('ai');
+  const entry=ai?.entries?.[provider];
+  if (!providers.includes(provider) || !entry || !await credentialsAllowed())
+    return {error:'Connect a provider in Settings → AI Provider.'};
+  if (signal.aborted || changing) return {error:'Check canceled.'};
+  const {text,mode,language,explain,style}=request;
+  return infer({cloud:{action:'check',provider,profile:ai.profile,model:entry.model,
+    request:{text,mode,language,explain,style,device:'cpu',instructions:'',protected:[]}}},signal);
+}
+
+async function checkDraft(request,id,wordLists,provider='local') {
   const controller = new AbortController();
   const cancel = ()=>controller.abort();
   pending.set(id,cancel);
   try {
     const spell = wordLists ? await spellCheck(request,controller.signal) : [];
     if (controller.signal.aborted) return {error:'Check canceled.'};
-    const result = await infer(contextualRequest(request,spell),controller.signal);
+    const result = provider==='local'
+      ? await infer(contextualRequest(request,spell),controller.signal)
+      : await remoteRequest(request,provider,controller.signal).catch(()=>({error:'Provider unavailable.'}));
     return {...result,spell:spell || [],dictionaryUnavailable:spell===null};
   } finally {
     pending.delete(id);
@@ -97,6 +157,10 @@ async function checkDraft(request,id,wordLists) {
 
 browser.runtime.onMessage.addListener((message,sender) => {
   if (!message || sender.id !== browser.runtime.id) return;
+  if (message.type==='provider') {
+    if (sender.frameId!==0 || sender.url?.split('#')[0]!==browser.runtime.getURL('options.html')) return;
+    return configure(message);
+  }
   if (message.type === 'ping' && sender.url?.split('#')[0] === browser.runtime.getURL('options.html')) {
     return browser.runtime.sendNativeMessage(host,{ping:true})
       .catch(()=>({error:'Helper unavailable. Install the QuilleX native helper for this Firefox profile.'}));
@@ -109,11 +173,13 @@ browser.runtime.onMessage.addListener((message,sender) => {
   }
   if (message.type !== 'check') return;
   const request = message.request;
+  if (changing || message.provider==='none') return Promise.resolve({error:'Choose an AI provider in Settings.'});
+  if (request && Object.hasOwn(request,'cloud')) return;
   if (!['proofread','rewrite'].includes(request?.mode) || typeof request.instructions!=='string' ||
       request.instructions.length>2000 || typeof request?.text !== 'string' || !request.text.trim() || request.text.length > 4000)
     return Promise.resolve({error:'Select between 1 and 4,000 characters.'});
   // Serialize inference across tabs to limit peak memory.
-  if (pending.size) return Promise.resolve({error:'A local check is still running. Retry in a moment.'});
-  return checkDraft(request,sender.tab.id,message.wordLists!==false);
+  if (pending.size) return Promise.resolve({error:'A check is still running. Retry in a moment.'});
+  return checkDraft(request,sender.tab.id,message.wordLists!==false,message.provider);
 });
 browser.tabs.onRemoved.addListener(id=>pending.get(id)?.());

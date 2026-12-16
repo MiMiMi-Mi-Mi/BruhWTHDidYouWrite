@@ -62,9 +62,18 @@ def get_model():
     return path
 
 
+def register():
+    put(BASE / "cloud.py", Path(__file__).with_name("cloud.py").read_bytes())
+    reg = {"name": HOST, "description": "QuilleX writing assistant", "path": str(BASE / "host.py"),
+           "type": "stdio", "allowed_extensions": ["quillex@local.invalid"]}
+    put(BASE / "host.py", Path(__file__).with_name("host.py").read_bytes(), 0o700)
+    put(MANIFEST, json.dumps(reg, indent=2).encode())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     choices = parser.add_mutually_exclusive_group(required=True)
+    choices.add_argument("--cloud-only", action="store_true", help="Register the helper without downloading a model")
     choices.add_argument("--model", type=Path, help="Local ChatML Instruct GGUF")
     choices.add_argument("--download-model", action="store_true", help="Fetch and verify Qwen3 4B")
     choices.add_argument("--uninstall", action="store_true", help="Keep model and Firefox preferences")
@@ -76,9 +85,15 @@ def main():
     if MANIFEST.exists() and json.loads(MANIFEST.read_text()).get("path") != str(BASE / "host.py"):
         raise SystemExit("A different native registration already exists.")
     if args.uninstall:
-        for path in (MANIFEST, BASE / "host.py", BASE / "paths.json"):
+        for path in (MANIFEST, BASE / "host.py", BASE / "cloud.py", BASE / "paths.json"):
             path.unlink(missing_ok=True)
         print(f"Registration removed. Kept any models in {BASE}.")
+        return
+    if args.cloud_only:
+        register()
+        print("Helper registered. Local model files, if present, remain unchanged.")
+        if not Path("/usr/bin/secret-tool").is_file():
+            print("Install secret-tool (libsecret) and enable a Secret Service keyring before connecting.")
         return
     binary = shutil.which(os.path.expanduser(args.binary))
     if not binary:
@@ -95,11 +110,8 @@ def main():
     with model.open("rb") as f:
         if f.read(4) != b"GGUF":
             raise SystemExit("Expected a GGUF model.")
-    reg = {"name": HOST, "description": "QuilleX local editor", "path": str(BASE / "host.py"),
-           "type": "stdio", "allowed_extensions": ["quillex@local.invalid"]}
-    put(BASE / "host.py", Path(__file__).with_name("host.py").read_bytes(), 0o700)
     put(BASE / "paths.json", json.dumps(dict(model=str(model), binary=str(binary))).encode())
-    put(MANIFEST, json.dumps(reg, indent=2).encode())
+    register()
     print(f"Registered {HOST} for Firefox. Model: {model.name}")
 
 

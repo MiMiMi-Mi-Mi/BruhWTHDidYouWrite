@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "QuilleX",
-  "description": "Check selected text on demand with a local Linux helper. No remote AI. Configure your shortcut in QuilleX settings.",
-  "version": "1.0.3",
+  "description": "Review selected text on demand with local AI or an optional cloud provider. Requires the QuilleX Linux helper.",
+  "version": "1.1.0",
   "browser_specific_settings": {
     "gecko": {
       "id": "quillex@local.invalid",
@@ -11,6 +11,9 @@
         "required": [
           "websiteContent",
           "personalCommunications"
+        ],
+        "optional": [
+          "authenticationInfo"
         ]
       }
     }
