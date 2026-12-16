@@ -1,9 +1,13 @@
 # QuilleX
 
-Select English or German text in Firefox and press **Ctrl+Shift+Space** to check spelling, grammar and punctuation or rewrite a passage. Review the changes, then press **Ctrl+Enter** to apply them.
+Proofread English and German text in Firefox on Linux. Select a passage and press **Ctrl+Shift+Space** to check spelling, grammar and punctuation or rewrite it. Review the changes, then press **Ctrl+Enter** to apply.
+
+**[Download QuilleX 1.1.0 for Linux](https://github.com/MiMiMi-Mi-Mi/QuilleX/releases/download/v1.1.0-experimental/QuilleX-1.1.0-Linux-signed.zip)** · [Signed XPI only](https://github.com/MiMiMi-Mi-Mi/QuilleX/releases/download/v1.1.0-experimental/QuilleX-1.1.0.xpi)
+
+Mozilla has signed the Firefox extension. **Install it once and it stays installed after restarts.** Both local and cloud checks require the Linux helper.
 
 > [!WARNING]
-> QuilleX is experimental. Suggestions can change your meaning. We’re working on Mozilla signing so you can install QuilleX normally. Until then, Firefox removes the temporary extension on restart.
+> QuilleX is experimental. Check suggestions before applying them.
 
 ## Install on Linux
 
@@ -11,28 +15,30 @@ You’ll need **Firefox 140+**, **Python 3.12+** and **x86-64 Linux**. Sandboxed
 
 ### 1. Download and extract
 
-Download [QuilleX-1.1.0-Linux.zip](https://github.com/MiMiMi-Mi-Mi/QuilleX/releases/download/v1.1.0-experimental/QuilleX-1.1.0-Linux.zip). Extract it to a folder you’ll keep. Open a terminal in the folder containing `setup.py`.
+Extract the Linux ZIP linked above. Open a terminal in the folder containing `setup.py`.
+
+**Switching from a temporary install?** In QuilleX, select **Writing → Back up** before removing the temporary copy in `about:debugging`. Restore your backup after installation. You may need to reconnect your provider. Backups exclude API keys.
 
 ### 2. Install the helper
 
-Run **one** command as your regular user. Both modes need the helper.
+If the 1.1.0 helper is already working, skip to step 3 and use the signed XPI alone. Otherwise, run **one** command as your regular user.
 
-| Choose | Command | What you need |
+| Choose | Command | What to expect |
 | --- | --- | --- |
-| Local AI (default) | `python3 -I setup.py` | About 3 GB free for the model and CPU runtime. Text stays on your computer. |
-| Cloud AI or helper upgrade | `python3 -I setup.py --cloud-only` | No model download. Keeps existing local models. |
+| Local AI (default) | `python3 -I setup.py` | Downloads the model and CPU runtime. Allow 3 GB free. Text stays on your computer. |
+| Cloud AI or helper upgrade | `python3 -I setup.py --cloud-only` | Skips the model download and keeps any existing local model. |
 
-**Upgrading from 1.0.x?** Back up your settings and dictionary first. Run the helper upgrade even if the extension already opens. An old helper can show a misleading “4,000 characters” error when you click **Connect**.
+If **Connect** reports a 4,000-character limit, upgrade the old helper with the second command and reopen settings.
 
-### 3. Load QuilleX in Firefox
+### 3. Install in Firefox
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and select `extension/manifest.json` in the extracted folder.
-3. After restarting Firefox, repeat this step only. You can also load the separate unsigned ZIP directly if the helper is already installed.
+1. Press **Ctrl+Shift+A** and select **Extensions**.
+2. Click the gear icon and choose **Install Add-on From File…**.
+3. Select **QuilleX-1.1.0.xpi** from the extracted folder and confirm. Leave the XPI intact.
 
-### 4. Choose how to check text
+### 4. Check your first selection
 
-**Local AI** is ready after the model download. Try the shortcut in a text box on a normal web page. Use **Copy** if the editor blocks **Apply**.
+**Local AI** is ready after setup. Try the shortcut in a text box on a web page. Use **Copy** if the editor blocks **Apply**.
 
 **Cloud AI** requires an unlocked Linux Secret Service keyring and `secret-tool` (`libsecret` on Arch or `libsecret-tools` on Debian). Open **QuilleX → AI Provider**, pick DeepSeek, OpenAI, Claude or Gemini, enter your API key and click **Connect**. Allow Firefox’s permission request if prompted.
 
