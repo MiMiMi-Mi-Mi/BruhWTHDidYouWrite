@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 LIMIT = 4000
 TIMEOUT = 120
 LANG = {"auto": "same language as selection", "de": "German", "en": "English"}
-EXTENSION_ID = "quillex@local.invalid"
+EXTENSION_ID = "bruhwthdidyouwrite@local.invalid"
 STRING = {"type": "string"}
 
 
@@ -133,7 +133,7 @@ def infer(binary, model, req):
             "-n", "2048", "-t", "4", "-j", json.dumps(SCHEMAS[req["mode"]])]
     args += ["-ngl", "99"] if req["device"] == "gpu" else ["--device", "none", "-ngl", "0"]
     # No prompt in process arguments, environment variables, or named files.
-    with os.fdopen(os.memfd_create("quillex", os.MFD_CLOEXEC), "wb") as stream:
+    with os.fdopen(os.memfd_create("bruhwthdidyouwrite", os.MFD_CLOEXEC), "wb") as stream:
         stream.write(payload)
         stream.seek(0)
         fd = stream.fileno()

@@ -120,10 +120,10 @@
       }
     }
     const dominant = Math.abs(votes.en-votes.de)<2 ? null : votes.en>votes.de ? 'en':'de';
-    const terms=globalThis.QuillEdits?.technical;
+    const terms=globalThis.BruhEdits?.technical;
     for (const [,ranks] of dictionaries) for (const term of terms || [])
       ranks.set(term,Math.min(3500,ranks.get(term) || Infinity));
-    const nounList=lists['de-case'] && globalThis.QuillEdits?.germanText(text,prefs)
+    const nounList=lists['de-case'] && globalThis.BruhEdits?.germanText(text,prefs)
       ? lists['de-case'] : '';
     const cache = new Map(), edits = [];
     for (const {word,before,start,end} of words) {
@@ -150,5 +150,5 @@
     return edits;
   }
 
-  globalThis.QuillSpell = Object.freeze({check});
+  globalThis.BruhSpell = Object.freeze({check});
 })();

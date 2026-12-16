@@ -31,7 +31,7 @@ class CloudTests(unittest.TestCase):
             env = dict(os.environ, HOME=home)
             subprocess.run([sys.executable, "-I", setup, "--cloud-only"], check=True,
                            env=env, stdout=subprocess.PIPE, timeout=8)
-            root = Path(home) / ".local/share/quillex"
+            root = Path(home) / ".local/share/bruhwthdidyouwrite"
             self.assertEqual({f.name for f in root.iterdir()}, {"host.py", "cloud.py"})
             raw = json.dumps({"cloud": {"action":"check", "provider":"invalid", "profile":PROFILE}}).encode()
             result = subprocess.run([root / "host.py"], input=struct.pack("=I", len(raw)) + raw,

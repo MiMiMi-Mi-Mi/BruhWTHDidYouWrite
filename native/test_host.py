@@ -46,7 +46,7 @@ class HostTest(unittest.TestCase):
         self.model = self.home / "local.gguf"
         self.model.write_bytes(b"GGUF")
         self.install("--binary", self.binary, "--model", self.model)
-        self.manifest = self.home / ".mozilla/native-messaging-hosts/qu_illex.local.json"
+        self.manifest = self.home / ".mozilla/native-messaging-hosts/bruhwthdidyouwrite.local.json"
         reg = json.loads(self.manifest.read_text())
         self.assertEqual(reg["allowed_extensions"], [host.EXTENSION_ID])
         self.installed = Path(reg["path"])

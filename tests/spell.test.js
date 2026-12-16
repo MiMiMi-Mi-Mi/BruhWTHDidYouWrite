@@ -5,8 +5,8 @@ const path = require('node:path');
 require('../extension/spell.js');
 require('../extension/edits.js');
 const lists=Object.fromEntries(['en','de'].map(k=>[k,fs.readFileSync(path.join(__dirname,'../extension/lexicons',k+'.txt'),'utf8')]));
-const {parse,compose,validate,protectedWords}=QuillEdits;
-const check=(text,prefs={})=>QuillSpell.check(text,prefs,lists,protectedWords(text,prefs.dictionary));
+const {parse,compose,validate,protectedWords}=BruhEdits;
+const check=(text,prefs={})=>BruhSpell.check(text,prefs,lists,protectedWords(text,prefs.dictionary));
 const review=(text,model=[],prefs={})=>{
   const spell=check(text,prefs);
   const edits=parse(text,{edits:model},prefs,spell).map(e=>({...e,enabled:true}));

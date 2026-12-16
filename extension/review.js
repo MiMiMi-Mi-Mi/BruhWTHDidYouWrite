@@ -1,10 +1,10 @@
 (async () => {
   'use strict';
-  if (globalThis.quillDismiss) {
-    globalThis.quillDismiss();
+  if (globalThis.bruhDismiss) {
+    globalThis.bruhDismiss();
     return;
   }
-  const selection = QuillSelection.capture();
+  const selection = BruhSelection.capture();
   const host = document.createElement('div');
   host.style.cssText = 'all:initial!important;position:fixed!important;z-index:2147483647!important;display:block!important;isolation:isolate!important;top:12px!important;left:12px!important;color-scheme:dark!important';
   const root = host.attachShadow({mode:'closed'});
@@ -18,11 +18,11 @@
     if (busy) browser.runtime.sendMessage({type:'cancel'}).catch(()=>{});
     lifecycle.abort();
     host.remove();
-    delete globalThis.quillDismiss;
+    delete globalThis.bruhDismiss;
     if (restore) selection?.restore();
     selection?.cleanup();
   }
-  globalThis.quillDismiss = close;
+  globalThis.bruhDismiss = close;
   window.addEventListener('pagehide',()=>close(false),{signal});
   if (!selection || selection.text.length > 4000) {
     const hint = document.createElement('div');
@@ -66,7 +66,7 @@
       edit.hidden = edit.kind!=='rewrite' && !prefs[edit.kind==='dictionary'?'spelling':edit.kind];
       edit.enabled = !edit.hidden && !edit.rejected;
     }
-    state.corrected = QuillEdits.compose(text,state.edits);
+    state.corrected = BruhEdits.compose(text,state.edits);
     const originalLines=text.split('\n'), revisedLines=state.corrected.split('\n');
     const changedLayout=originalLines.length!==revisedLines.length ||
       originalLines.some((line,i)=>Boolean(line.trim())!==Boolean(revisedLines[i].trim()));
@@ -78,7 +78,7 @@
     }
     const audit=checks.get(current);
     const missed = audit && prefs.spelling && prefs.mode==='proofread'
-      ? QuillEdits.validate(text,state.corrected,state.edits,audit.spell) : 0;
+      ? BruhEdits.validate(text,state.corrected,state.edits,audit.spell) : 0;
     const warning = missed ? 'Review '+missed+' possible remaining spelling '+(missed===1?'issue.':'issues.') : '';
     const info = [!state.canApply && 'Copy only · '+selection.reason, audit?.message,warning,state.notice].filter(Boolean);
     render({...state,notice:info.join(' ')});
@@ -121,17 +121,17 @@
               Concise:' Write fewer words. Keep who did what, when, and with which tools. Use active voice. Preserve technical names.',
               Casual:' Use conversational everyday wording and short active sentences. Keep the facts, technical names and correct punctuation.'
             }[style] || '')),
-        device,protected:QuillEdits.protectedWords(text,snapshot.dictionary)}});
+        device,protected:BruhEdits.protectedWords(text,snapshot.dictionary)}});
       if (!alive) return;
       const spell = result?.spell || [];
       let message = result?.dictionaryUnavailable ? 'Word lists unavailable. Using AI and local rules.' : '';
       let edits;
       try {
         if (result?.error) throw new Error(result.error);
-        edits=QuillEdits.parse(text,result,snapshot,spell);
+        edits=BruhEdits.parse(text,result,snapshot,spell);
       } catch (problem) {
         if (mode!=='proofread') throw problem;
-        edits=QuillEdits.parse(text,{edits:[]},snapshot,spell);
+        edits=BruhEdits.parse(text,{edits:[]},snapshot,spell);
         if (!edits.length) throw problem;
         message=(snapshot.provider!=='local' && result?.error ? result.error+' ' : '')+
           'AI check incomplete. Showing local spelling and rules only.';
@@ -167,7 +167,7 @@
     state.notice='Added to your protected words.';
     draw();
   }
-  const render = mountQuill(root,{
+  const render = mountBruh(root,{
     close:()=>close(),apply,copy,ignore,retry:check,
     settings(){close();browser.runtime.sendMessage({type:'settings'});},
     toggle(id){const edit=state.edits.find(e=>e.id===id);edit.rejected=!edit.rejected;draw();},

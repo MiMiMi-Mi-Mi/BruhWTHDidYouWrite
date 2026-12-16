@@ -12,14 +12,14 @@ class SelectionTest(unittest.TestCase):
                 self.setup_page(f'<div id="editor" {edit}>first<b>bold</b><{tag}>private</span>last</div>')
                 self.assertTrue(self.page.evaluate("""() => {
                   getSelection().selectAllChildren(editor);
-                  return QuillSelection.capture()===null;
+                  return BruhSelection.capture()===null;
                 }"""))
 
     def test_new_private_boundary_invalidates_apply(self):
         self.setup_page('<div id="editor" contenteditable>one<span>two</span>three</div>')
         self.assertFalse(self.page.evaluate("""() => {
           getSelection().selectAllChildren(editor);
-          const session=QuillSelection.capture();
+          const session=BruhSelection.capture();
           editor.querySelector('span').dataset.private='';
           return session.apply('changed');
         }"""))
@@ -44,7 +44,7 @@ class SelectionTest(unittest.TestCase):
         self.setup_page(markup)
         return self.page.evaluate("""() => {
           editor.focus(); editor.setSelectionRange(4,7);
-          window.saved = QuillSelection.capture();
+          window.saved = BruhSelection.capture();
           panel.focus(); return saved?.text;
         }""")
 
@@ -53,7 +53,7 @@ class SelectionTest(unittest.TestCase):
         return self.page.evaluate("""() => {
           editor.focus();
           getSelection().setBaseAndExtent(editor.firstChild,4,editor.lastChild,7);
-          window.saved=QuillSelection.capture();
+          window.saved=BruhSelection.capture();
           panel.focus(); return saved.text;
         }""")
 
@@ -73,7 +73,7 @@ class SelectionTest(unittest.TestCase):
         self.assertFalse(self.page.evaluate('saved.canApply'))
         self.assertFalse(self.page.evaluate("saved.apply('the')"))
         self.page.evaluate("editor.focus(); editor.setSelectionRange(2,2)")
-        self.assertIsNone(self.page.evaluate("QuillSelection.capture()"))
+        self.assertIsNone(self.page.evaluate("BruhSelection.capture()"))
 
     def test_stale(self):
         for mutation in ["editor.value='new text'", "editor.setSelectionRange(2,4)", "editor.remove()",
@@ -129,7 +129,7 @@ class SelectionTest(unittest.TestCase):
               editor.focus();
               let a=editor.firstChild.firstChild,b=editor.lastChild.lastChild;
               getSelection().setBaseAndExtent(a,7,b,b.length-6);
-              window.saved=QuillSelection.capture();
+              window.saved=BruhSelection.capture();
               return saved.text;
             }""")
             self.assertEqual(selected,'bad'+separator+'txt')
@@ -140,7 +140,7 @@ class SelectionTest(unittest.TestCase):
     def test_multiline_edit_during_review(self):
         self.setup_page('<div id="editor" contenteditable><p>first</p><p>second</p></div>')
         self.page.evaluate("""() => {editor.focus();getSelection().selectAllChildren(editor);
-            window.saved=QuillSelection.capture();editor.lastChild.textContent='new draft';}""")
+            window.saved=BruhSelection.capture();editor.lastChild.textContent='new draft';}""")
         self.assertFalse(self.page.evaluate("s=>saved.apply(s)",'First\nSecond'))
         self.assertEqual(self.page.locator('#editor').inner_html(),'<p>first</p><p>new draft</p>')
 

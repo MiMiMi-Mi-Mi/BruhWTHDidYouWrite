@@ -8,8 +8,8 @@ llama-*/
 paths.json
 
 # Private settings and local credentials
-QuilleX-backup*.json
-QuilleX-dictionary*.json
+*-backup*.json
+*-dictionary*.json
 .env
 .env.*
 *.pem
@@ -27,6 +27,3 @@ tests/*-results.txt
 .vscode/
 .idea/
 .DS_Store
-
-BruhWTHDidYouWrite-backup*.json
-BruhWTHDidYouWrite-dictionary*.json

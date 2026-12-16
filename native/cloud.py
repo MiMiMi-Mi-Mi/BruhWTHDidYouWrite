@@ -32,7 +32,7 @@ def keyring(action, provider, profile, secret=None):
     args = ["/usr/bin/secret-tool", action]
     if action == "store":
         args += ["--label=BruhWTHDidYouWrite · " + provider]
-    args += ["application", "quillex", "provider", provider, "profile", profile]
+    args += ["application", "bruhwthdidyouwrite", "provider", provider, "profile", profile]
     try:
         proc = subprocess.run(args, input=secret.encode() if secret else b"",
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=25)

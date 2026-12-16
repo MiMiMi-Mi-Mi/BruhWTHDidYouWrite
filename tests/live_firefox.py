@@ -6,7 +6,7 @@ from pathlib import Path
 draft='gestern wurde erklärt wie man ein neues plugin entwickelt in java und eine neue datei erstellt der browsr den wir nutzten ist Firefox Browser'
 expected='Gestern wurde erklärt, wie man ein neues Plugin in Java entwickelt und eine neue Datei erstellt. Der Browser, den wir nutzten, ist Firefox Browser.'
 
-if os.environ.get('QUILLEX_TEST_LANGUAGE')=='en':
+if os.environ.get('BRUHWTH_TEST_LANGUAGE')=='en':
     draft="The ferry leaves the port meanwhile hes already waiting at the gate."
     expected="The ferry leaves the port. Meanwhile, he's already waiting at the gate."
 
@@ -18,7 +18,7 @@ class Fixture(http.server.BaseHTTPRequestHandler):
         self.wfile.write(('<textarea id="draft" autofocus>Prefix. '+draft+' End.</textarea>').encode())
 
 def main():
-    binary=os.environ['QUILLEX_TEST_FIREFOX']
+    binary=os.environ['BRUHWTH_TEST_FIREFOX']
     if not Path(binary).is_absolute():
         raise ValueError('Provide an absolute path to the test Firefox executable.')
     with tempfile.TemporaryDirectory() as profile:

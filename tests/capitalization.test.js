@@ -8,9 +8,9 @@ const lists = Object.fromEntries(['de','en','de-case'].map(lang =>
 
 function check(text,language='auto',kind='spelling') {
   const prefs={language,mode:'proofread'};
-  const candidates=QuillSpell.check(text,prefs,lists);
-  const edits=QuillEdits.parse(text,{edits:[]},prefs,candidates);
-  return QuillEdits.compose(text,edits.map(e=>({...e,enabled:e.kind===kind})));
+  const candidates=BruhSpell.check(text,prefs,lists);
+  const edits=BruhEdits.parse(text,{edits:[]},prefs,candidates);
+  return BruhEdits.compose(text,edits.map(e=>({...e,enabled:e.kind===kind})));
 }
 for (const expected of [
   'Ich gehe heute mit meinem Hund in den Park. Danach fahre ich mit dem Bus zur Schule.',

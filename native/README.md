@@ -17,9 +17,9 @@ command -v llama-completion
 If missing, one alternative is to build the completion tool from upstream. This example needs Git, CMake, Make or Ninja and a C++ compiler. It uses a CPU build by default. For NVIDIA acceleration with a compatible CUDA toolkit and host compiler, append `-DGGML_CUDA=ON` to the configure command before building. See the [upstream build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md). Do not enable a server.
 
 ```sh
-git clone --depth 1 https://github.com/ggml-org/llama.cpp.git "$HOME/.local/src/quillex-llama"
-cmake -S "$HOME/.local/src/quillex-llama" -B "$HOME/.local/src/quillex-llama/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
-cmake --build "$HOME/.local/src/quillex-llama/build" --target llama-completion --parallel 4
+git clone --depth 1 https://github.com/ggml-org/llama.cpp.git "$HOME/.local/src/bruhwthdidyouwrite-llama"
+cmake -S "$HOME/.local/src/bruhwthdidyouwrite-llama" -B "$HOME/.local/src/bruhwthdidyouwrite-llama/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
+cmake --build "$HOME/.local/src/bruhwthdidyouwrite-llama/build" --target llama-completion --parallel 4
 ```
 
 ## 2. Register the native app and choose a model
@@ -33,12 +33,12 @@ python3 native/install.py --download-model
 For the build above, use
 
 ```sh
-python3 native/install.py --download-model --binary "$HOME/.local/src/quillex-llama/build/bin/llama-completion"
+python3 native/install.py --download-model --binary "$HOME/.local/src/bruhwthdidyouwrite-llama/build/bin/llama-completion"
 ```
 
 This one-time action checks the binary's help flags, fetches [Unsloth's Qwen3 4B Instruct 2507 Q4_K_M quantization](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf) (~2.5 GB, Apache 2.0) over HTTPS and verifies its published SHA-256 digest before registration. The weights and inference binary are separate downloads. To use your own trusted, non-thinking ChatML instruction model instead, replace `--download-model` with `--model "/path/to/model.gguf"`. Keep the model and binary in place. Rerunning the installer refreshes the registration.
 
-Registration writes only to `~/.local/share/quillex/` and `~/.mozilla/native-messaging-hosts/qu_illex.local.json`. Firefox starts a fresh process for each check. No startup task, network listener, browser login, Python dependency installation or daemon is needed. The helper uses a Linux anonymous in-memory file for the prompt and does not log the selected text. The executable receives no user text in its command line. Normal OS memory management can include swap and filesystem caches.
+Registration writes only to `~/.local/share/bruhwthdidyouwrite/` and `~/.mozilla/native-messaging-hosts/bruhwthdidyouwrite.local.json`. Firefox starts a fresh process for each check. No startup task, network listener, browser login, Python dependency installation or daemon is needed. The helper uses a Linux anonymous in-memory file for the prompt and does not log the selected text. The executable receives no user text in its command line. Normal OS memory management can include swap and filesystem caches.
 
 ## 3. Check operation
 
@@ -56,4 +56,4 @@ python3 -B native/test_host.py
 python3 native/install.py --uninstall
 ```
 
-This keeps the weights, your llama.cpp build, and the extension's preferences. Remove those separately if desired. The downloaded model is at `~/.local/share/quillex/Qwen3-4B-Instruct-2507-Q4_K_M.gguf`.
+This keeps the weights, your llama.cpp build, and the extension's preferences. Remove those separately if desired. The downloaded model is at `~/.local/share/bruhwthdidyouwrite/Qwen3-4B-Instruct-2507-Q4_K_M.gguf`.

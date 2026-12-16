@@ -20,7 +20,7 @@ class Settings(unittest.TestCase):
         self.addCleanup(self.p.close)
         self.p.set_default_timeout(4000)
         self.p.add_init_script("""window.saved={language:'de',instructions:'Keep acronyms.',
-          dictionary:[{word:'QuilleX',rule:'protect',replacement:''}]};
+          dictionary:[{word:'Example',rule:'protect',replacement:''}]};
           window.key='Ctrl+Shift+K';
           window.browser={storage:{local:{get:async d=>({...d,...saved}),set:async d=>Object.assign(saved,d)},
             onChanged:{addListener(){}}},commands:{getAll:async()=>[{name:'check-selection',shortcut:key}],
@@ -45,6 +45,17 @@ class Settings(unittest.TestCase):
         self.restore(data)
         self.assertEqual(self.p.evaluate('window.saved'),data['settings'])
         self.assertEqual(self.p.evaluate('window.key'),'Ctrl+Shift+K')
+
+    def test_import_previous_brand_skips_connections(self):
+        data=self.backup()
+        self.assertEqual(data['format'],'BruhWTHDidYouWrite/1')
+        data['format']='PreviousName/1'
+        data['settings']['ai']={'active':'deepseek'}
+        self.p.evaluate('window.saved={}')
+        self.p.once('dialog',lambda dialog:dialog.accept())
+        self.restore(data)
+        self.assertEqual(self.p.evaluate('window.saved.dictionary'),data['settings']['dictionary'])
+        self.assertNotIn('ai', self.p.evaluate('window.saved'))
 
     def test_reject_invalid_backup(self):
         old=self.p.evaluate('window.saved')

@@ -3,8 +3,8 @@ const assert=require('node:assert/strict');
 require('../extension/edits.js');
 
 function modes(text,model=[],prefs={}) {
-  const edits=QuillEdits.parse(text,{edits:model},{language:'en',...prefs});
-  const apply=k=>QuillEdits.compose(text,edits.map(e=>({...e,enabled:!k || k===e.kind})));
+  const edits=BruhEdits.parse(text,{edits:model},{language:'en',...prefs});
+  const apply=k=>BruhEdits.compose(text,edits.map(e=>({...e,enabled:!k || k===e.kind})));
   return [apply('spelling'),apply('grammar'),apply()];
 }
 const fix=(before,after,kind='spelling')=>({before,after,kind,why:'Model response.'});

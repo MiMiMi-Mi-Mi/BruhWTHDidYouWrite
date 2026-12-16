@@ -2,10 +2,10 @@
   "manifest_version": 3,
   "name": "BruhWTHDidYouWrite",
   "description": "Review selected text on demand with local AI or an optional cloud provider. Requires the BruhWTHDidYouWrite Linux helper.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "browser_specific_settings": {
     "gecko": {
-      "id": "quillex@local.invalid",
+      "id": "bruhwthdidyouwrite@local.invalid",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [

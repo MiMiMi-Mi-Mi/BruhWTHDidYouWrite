@@ -12,7 +12,7 @@ import urllib.request
 
 URL = "https://github.com/ggml-org/llama.cpp/releases/download/b7950/llama-b7950-bin-ubuntu-x64.tar.gz"
 DIGEST = "a163f7fbfed56b46c0a91f03b0bcf6b1fd14fbe70f36f1d2edd89a2c33e14c2d"
-BASE = Path.home() / ".local/share/quillex"
+BASE = Path.home() / ".local/share/bruhwthdidyouwrite"
 ENGINE = BASE / "llama-b7950"
 
 

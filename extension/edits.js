@@ -605,5 +605,5 @@
     return count;
   }
 
-  globalThis.QuillEdits = Object.freeze({technical,germanText,parse, compose, protectedWords,validate});
+  globalThis.BruhEdits = Object.freeze({technical,germanText,parse, compose, protectedWords,validate});
 })();

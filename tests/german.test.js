@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 require('../extension/edits.js');
 require('../extension/spell.js');
-const {parse,compose}=QuillEdits;
+const {parse,compose}=BruhEdits;
 const input='gestern wurde erklärt wie man ein neues plugin entwickelt in java und eine neue datei erstellt der browsr den wir nutzten ist Firefox Browser';
 const expected='Gestern wurde erklärt, wie man ein neues Plugin in Java entwickelt und eine neue Datei erstellt. Der Browser, den wir nutzten, ist Firefox Browser.';
 function check(text,prefs={},response={edits:[]},spell=[]) {
@@ -13,7 +13,7 @@ test('German technical prose with automatic language and explicit German',()=>{
   const lists=Object.fromEntries(['en','de'].map(k=>[k,fs.readFileSync(__dirname+'/../extension/lexicons/'+k+'.txt','utf8')]));
   for (const language of ['auto','de']) {
     const prefs={language};
-    const spell=QuillSpell.check(input,prefs,lists);
+    const spell=BruhSpell.check(input,prefs,lists);
     assert.deepEqual(spell.map(e=>[e.before,e.after]),[['browsr','Browser']]);
     assert.equal(check(input,prefs,{edits:[]},spell),expected);
     assert.equal(check(input,prefs),expected);

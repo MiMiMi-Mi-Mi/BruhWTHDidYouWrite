@@ -328,7 +328,8 @@ init().catch(() => notify('Could not load preferences. Reopen this page in Firef
 
 // Use an allow-list so a settings archive can never introduce other storage keys.
 function readBackup(data) {
-  if (data?.format!=='QuilleX/1' || typeof data.shortcut!=='string' || data.shortcut.length>80 ||
+  // Version 1 archives can come from older product names. Validate every field below.
+  if (typeof data?.format!=='string' || !/^[a-zA-Z][a-zA-Z0-9_-]{0,63}\/1$/.test(data.format) || typeof data.shortcut!=='string' || data.shortcut.length>80 ||
       !data.settings || typeof data.settings!=='object') throw Error();
   const settings={};
   for (const [key,example] of Object.entries(defaults)) {
@@ -351,7 +352,7 @@ function readBackup(data) {
 $('backup').onclick=async()=>{
   try {
     const command=(await browser.commands.getAll()).find(c=>c.name===commandName);
-    const data={format:'QuilleX/1',shortcut:command.shortcut || '',settings:await browser.storage.local.get(defaults)};
+    const data={format:'BruhWTHDidYouWrite/1',shortcut:command.shortcut || '',settings:await browser.storage.local.get(defaults)};
     data.settings=readBackup(data);
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));

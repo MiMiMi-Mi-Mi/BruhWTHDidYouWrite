@@ -1,5 +1,5 @@
 'use strict';
-const host = 'qu_illex.local';
+const host = 'bruhwthdidyouwrite.local';
 const pending = new Map();
 browser.action.onClicked.addListener(() => browser.runtime.openOptionsPage());
 

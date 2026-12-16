@@ -3,7 +3,7 @@
   "use strict";
   const css = `
   *,*::before,*::after{box-sizing:border-box}
-  .quill{
+  .bruh{
     color-scheme:dark;--a:#83ebc7;--muted:#adafb3;--edge:#36373a;
     display:flex;flex-direction:column;isolation:isolate;text-align:left;direction:ltr;
     font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -70,8 +70,8 @@
   .message.error{color:#ffb5a9}
   .message .row{flex-wrap:wrap;margin-top:8px}
   .message button{background:#ffffff0b}
-  .spin{animation:quill-spin 1.1s linear infinite;color:var(--a)}
-  @keyframes quill-spin{to{transform:rotate(360deg)}}
+  .spin{animation:bruh-spin 1.1s linear infinite;color:var(--a)}
+  @keyframes bruh-spin{to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){.spin{animation:none}}
   .notice{font-size:12px;color:var(--a);padding:0 19px 10px;overflow-wrap:anywhere}
   footer{padding:13px 18px;border-top:1px solid var(--edge);justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -98,7 +98,7 @@
     svg.append(path);
     return svg;
   }
-  function quillLogo() {
+  function bruhLogo() {
     const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
     function add(parent, name, attrs) {
       const node = document.createElementNS(svg.namespaceURI,name);
@@ -149,10 +149,10 @@
   const styles = ["Natural","Professional","Casual","Concise","Formal"];
   const active = e => e.enabled && !e.rejected;
   const word = s => s === "" ? "∅" : /^\s+$/.test(s) ? "␣" : s;
-  globalThis.mountQuill = (root, cb) => {
+  globalThis.mountBruh = (root, cb) => {
     let selected, lastView;
     const style = el("style","",css);
-    const panel = el("section","quill");
+    const panel = el("section","bruh");
     panel.setAttribute("role","dialog");
     panel.tabIndex = -1;
     panel.style.outline = "none";
@@ -168,7 +168,7 @@
       const focusCard = root.activeElement?.closest(".card")?.dataset.edit;
       const scroll = p.view === lastView ? panel.querySelector(".body")?.scrollTop : 0;
       lastView = p.view;
-      const logo = quillLogo();
+      const logo = bruhLogo();
       const header = el("header","",el("div","row brand",logo,el("span","wordmark", "Bruh",el("em","","WTH"),el("br",""),"DidYouWrite")),
         select("Text language",{auto:"Auto",en:"English",de:"Deutsch"},p.language,language=>cb.set({language})),
         el("span","line"),btn("Settings","icon",cb.settings,icon("settings",18)),btn("Close (Esc)","icon",cb.close,icon("close",18)));

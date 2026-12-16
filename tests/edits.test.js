@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../extension/edits.js');
 require('../extension/spell.js');
-const {parse, compose, protectedWords} = globalThis.QuillEdits;
+const {parse, compose, protectedWords} = globalThis.BruhEdits;
 const fix = (before,after,occurrence=0) => ({before,after,kind:'spelling',why:'Typo',occurrence});
 const enabled = edits => edits.map(e => ({...e,enabled:true}));
 const apply = (text,response,prefs={}) => compose(text,enabled(parse(text,response,prefs)));
@@ -23,13 +23,13 @@ test('Reject malformed, overlapping, invented or ambiguous offsets',()=>{
 });
 
 test('Dictionary rules handle casing, punctuation, whole words, and flags',()=>{
-  const text='QUILLEX c++ A.b Aab spät später oft';
-  const dictionary=[{word:'QuilleX',rule:'prefer',replacement:'QuilleX'},
+  const text='EXAMPLE c++ A.b Aab spät später oft';
+  const dictionary=[{word:'Example',rule:'prefer',replacement:'Example'},
     {word:'C++',rule:'protect'}, {word:'A.b',rule:'protect'}, {word:'spät',rule:'protect'},
     {word:'oft',rule:'flag'}];
-  assert.deepEqual(protectedWords(text,dictionary),['QUILLEX','c++','A.b','spät','oft']);
+  assert.deepEqual(protectedWords(text,dictionary),['EXAMPLE','c++','A.b','spät','oft']);
   const edits=enabled(parse(text,{edits:[fix('c++','no'),fix('später','Später')]},{dictionary}));
-  assert.equal(compose(text,edits),'QuilleX c++ A.b Aab spät Später oft');
+  assert.equal(compose(text,edits),'Example c++ A.b Aab spät Später oft');
   assert.equal(edits.at(-1).before,edits.at(-1).after);
 });
 
@@ -65,7 +65,7 @@ test('German proofreading takes priority over misplaced comma and unrelated subs
   const edits=[fix('s,eine','s, eine'),fix('liblings','Bäume'),fix('bäume','Bäume'),fix('äume','äum')];
   const prefs={mode:'proofread',language:'auto'};
   const de=require('node:fs').readFileSync(require('node:path').join(__dirname,'../extension/lexicons/de.txt'),'utf8');
-  const suggestions=QuillSpell.check(text,prefs,{de});
+  const suggestions=BruhSpell.check(text,prefs,{de});
   assert.equal(compose(text,enabled(parse(text,{edits},prefs,suggestions))),
     'Hier wachsen Bäume, Bäume sind immer grün. Dort stehen Bäume. Wir lesen seine Lieblingsfilme.');
   assert.equal(apply('m,ein m,eine d,einem s,eine',{edits:[]}), 'mein meine deinem seine');

@@ -289,5 +289,5 @@
       get canApply() { return valid(); }, apply, restore, cleanup };
   }
 
-  globalThis.QuillSelection = Object.freeze({ capture });
+  globalThis.BruhSelection = Object.freeze({ capture });
 })();

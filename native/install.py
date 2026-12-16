@@ -11,8 +11,8 @@ import sys
 import tempfile
 import urllib.request
 
-HOST = "qu_illex.local"
-BASE = Path.home() / ".local/share/quillex"
+HOST = "bruhwthdidyouwrite.local"
+BASE = Path.home() / ".local/share/bruhwthdidyouwrite"
 MANIFEST = Path.home() / ".mozilla/native-messaging-hosts" / (HOST + ".json")
 NAME = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
 URL = "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/" + NAME
@@ -65,7 +65,7 @@ def get_model():
 def register():
     put(BASE / "cloud.py", Path(__file__).with_name("cloud.py").read_bytes())
     reg = {"name": HOST, "description": "BruhWTHDidYouWrite writing assistant", "path": str(BASE / "host.py"),
-           "type": "stdio", "allowed_extensions": ["quillex@local.invalid"]}
+           "type": "stdio", "allowed_extensions": ["bruhwthdidyouwrite@local.invalid"]}
     put(BASE / "host.py", Path(__file__).with_name("host.py").read_bytes(), 0o700)
     put(MANIFEST, json.dumps(reg, indent=2).encode())
 
