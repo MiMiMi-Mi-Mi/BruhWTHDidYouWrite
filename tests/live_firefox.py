@@ -1,4 +1,4 @@
-"""One-shot integration test on Linux. Use a disposable HOME with QuilleX installed."""
+"""One-shot integration test on Linux. Use a disposable HOME with BruhWTHDidYouWrite installed."""
 import http.server, json, os, socket, subprocess, tempfile, threading, time
 from pathlib import Path
 
@@ -56,7 +56,7 @@ def main():
                     actions=[{'type':'keyDown','value':x} for x in keys]+[{'type':'keyUp','value':x} for x in reversed(keys)]
                     call('WebDriver:PerformActions',actions=[{'type':'key','id':'keys','actions':actions}])
                 print(call('WebDriver:NewSession',capabilities={'alwaysMatch':{}})['capabilities']['browserVersion'])
-                print(call('Addon:Install',path=str(Path('QuilleX-unsigned.zip').resolve()),temporary=True))
+                print(call('Addon:Install',path=str(Path('BruhWTHDidYouWrite-unsigned.zip').resolve()),temporary=True))
                 call('WebDriver:Navigate',url=f'http://127.0.0.1:{server.server_port}/')
                 js("const t=document.querySelector('textarea');t.focus();t.setSelectionRange(8,t.value.length-5)")
                 time.sleep(1)

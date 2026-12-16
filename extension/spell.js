@@ -1,4 +1,4 @@
-/* QuilleX local spellchecker. All indexes are scoped to one invocation. */
+/* BruhWTHDidYouWrite local spellchecker. All indexes are scoped to one invocation. */
 (() => {
   'use strict';
   const alphabet = 'abcdefghijklmnopqrstuvwxyzäöüß';

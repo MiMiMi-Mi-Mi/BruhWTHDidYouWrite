@@ -277,7 +277,7 @@ $('form').onsubmit = async event => {
 $('export').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(dictionary, null, 2)], {type:'application/json'}));
-  link.download = 'QuilleX-dictionary.json';
+  link.download = 'BruhWTHDidYouWrite-dictionary.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 };
@@ -299,7 +299,7 @@ $('file').onchange = async () => {
     if (merged.size > 1000) throw Error();
     await saveWords([...merged.values()]);
   } catch {
-    notify('Import failed. Use a QuilleX dictionary with up to 1,000 entries total.', true);
+    notify('Import failed. Use a BruhWTHDidYouWrite dictionary with up to 1,000 entries total.', true);
   }
 };
 
@@ -355,7 +355,7 @@ $('backup').onclick=async()=>{
     data.settings=readBackup(data);
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-    link.download='QuilleX-backup.json';
+    link.download='BruhWTHDidYouWrite-backup.json';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),5000);
   } catch { notify('Could not export settings.',true); }
@@ -377,5 +377,5 @@ $('backupFile').onchange=async()=>{
       await showShortcut();
       notify('Settings restored');
     } catch { notify('Settings restored. Assign your shortcut manually.',true); }
-  } catch { notify('Restore failed. Choose a valid QuilleX settings backup.',true); }
+  } catch { notify('Restore failed. Choose a valid BruhWTHDidYouWrite settings backup.',true); }
 };

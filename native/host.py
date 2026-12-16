@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""QuilleX one-shot native messaging host. Linux only, standard library only."""
+"""BruhWTHDidYouWrite one-shot native messaging host. Linux only, standard library only."""
 import ctypes
 import fcntl
 import json
@@ -70,7 +70,7 @@ def messages(req):
         data["style"] = req["style"]
     # Prevent pasted ChatML delimiters from becoming role boundaries.
     payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
-    system = (f"You are QuilleX, a careful editor. Return only JSON. "
+    system = (f"You are a careful editor. Return only JSON. "
             f"{task} Edit in {LANG[req['language']]}. Never translate. "
             f"Explain each change in one short sentence in {LANG[req['explain']]}. "
             "Preserve protected terms, URLs, code, emoji, paragraph breaks and Markdown. "
@@ -163,7 +163,7 @@ def handle(req):
         if not (model.is_file() and binary.is_file() and os.access(binary, os.X_OK)):
             raise ValueError
     except (OSError, KeyError, TypeError, ValueError):
-        return {"error": "Model or llama-completion unavailable. Reinstall the QuilleX helper."}
+        return {"error": "Model or llama-completion unavailable. Reinstall the BruhWTHDidYouWrite helper."}
     if req == {"ping": True}:
         return {"ok": True, "model": model.name}
     try:

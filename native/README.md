@@ -1,4 +1,4 @@
-# QuilleX helper
+# BruhWTHDidYouWrite helper
 
 For API providers use the [cloud-only setup](../README.md#2-install-the-helper). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
 
@@ -42,7 +42,7 @@ Registration writes only to `~/.local/share/quillex/` and `~/.mozilla/native-mes
 
 ## 3. Check operation
 
-Open QuilleX settings in Firefox and test the connection. This checks registration and file availability without loading the model. Select the CPU device for a CPU build. To test inference, select a short sentence such as “She dont remember.” on an ordinary web page and use the extension shortcut. Verify the proposed changes before applying. Generated text and explanations may contain mistakes. A device with insufficient VRAM can use CPU mode. GPU selection requests offload, but actual acceleration depends on the local backend.
+Open BruhWTHDidYouWrite settings in Firefox and test the connection. This checks registration and file availability without loading the model. Select the CPU device for a CPU build. To test inference, select a short sentence such as “She dont remember.” on an ordinary web page and use the extension shortcut. Verify the proposed changes before applying. Generated text and explanations may contain mistakes. A device with insufficient VRAM can use CPU mode. GPU selection requests offload, but actual acceleration depends on the local backend.
 
 Each job has a 120-second limit and a 2,048-token generation budget. Selecting fewer than 4,000 characters is advisable for heavily edited or multilingual text. Complex results can exhaust the context or output budget. Invalid responses trigger an error. Dismissing a review can leave a check running until its completion or timeout. The helper serializes concurrent checks and exits after responding. Run these offline tests for protocol, prompt handling, timeout and installer coverage using a simulated executable.
 

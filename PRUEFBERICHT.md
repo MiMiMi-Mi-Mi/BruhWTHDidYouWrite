@@ -1,4 +1,6 @@
-# QuilleX 1.0.1 · Prüfbericht und Installation
+# BruhWTHDidYouWrite · 1.0.1 · Prüfbericht und Installation
+
+Archiv der damaligen QuilleX-Version. [Aktuelle Installationsanleitung](README.md#install-on-linux)
 
 **Status** · Geprüfter, unsignierter Build für Linux x86-64. Mozilla-Signatur und Neustarttest der signierten XPI stehen aus.
 

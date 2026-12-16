@@ -1,13 +1,13 @@
-# QuilleX
+# BruhWTHDidYouWrite
 
 Proofread English and German text in Firefox on Linux. Select a passage and press **Ctrl+Shift+Space** to check spelling, grammar and punctuation or rewrite it. Review the changes, then press **Ctrl+Enter** to apply.
 
-**[Download QuilleX 1.1.0 for Linux](https://github.com/MiMiMi-Mi-Mi/QuilleX/releases/download/v1.1.0-experimental/QuilleX-1.1.0-Linux-signed.zip)** · [Signed XPI only](https://github.com/MiMiMi-Mi-Mi/QuilleX/releases/download/v1.1.0-experimental/QuilleX-1.1.0.xpi)
+**[Download the signed Linux bundle](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/download/v1.1.0-experimental/QuilleX-1.1.0-Linux-signed.zip)** · [Firefox XPI only](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/download/v1.1.0-experimental/QuilleX-1.1.0.xpi)
 
-Mozilla has signed the Firefox extension. **Install it once and it stays installed after restarts.** Both local and cloud checks require the Linux helper.
+**Already using QuilleX?** Keep it installed. The project is now called **BruhWTHDidYouWrite**. The signed 1.1.0 download still shows the original name in Firefox and stays installed after restarts. The renamed 1.1.1 source is an unsigned preview.
 
 > [!WARNING]
-> QuilleX is experimental. Check suggestions before applying them.
+> BruhWTHDidYouWrite is experimental. Check suggestions before applying them.
 
 ## Install on Linux
 
@@ -15,9 +15,7 @@ You’ll need **Firefox 140+**, **Python 3.12+** and **x86-64 Linux**. Sandboxed
 
 ### 1. Download and extract
 
-Extract the Linux ZIP linked above. Open a terminal in the folder containing `setup.py`.
-
-**Switching from a temporary install?** In QuilleX, select **Writing → Back up** before removing the temporary copy in `about:debugging`. Restore your backup after installation. You may need to reconnect your provider. Backups exclude API keys.
+Extract the signed Linux bundle above. Open a terminal in the folder containing `setup.py`. Both local and cloud checks need the helper.
 
 ### 2. Install the helper
 
@@ -32,14 +30,20 @@ If **Connect** reports a 4,000-character limit, upgrade the old helper with the 
 
 ### 3. Install in Firefox
 
-1. Press **Ctrl+Shift+A** and select **Extensions**.
-2. Click the gear icon and choose **Install Add-on From File…**.
-3. Select **QuilleX-1.1.0.xpi** from the extracted folder and confirm. Leave the XPI intact.
+1. If switching from a temporary copy, choose **Writing → Back up** before removing it in `about:debugging`. You may need to reconnect your provider.
+2. Press **Ctrl+Shift+A** → **Extensions** → gear icon → **Install Add-on From File…**.
+3. Choose `QuilleX-1.1.0.xpi` from the extracted folder and confirm. Leave the XPI intact.
 
 ### 4. Check your first selection
 
 **Local AI** is ready after setup. Try the shortcut in a text box on a web page. Use **Copy** if the editor blocks **Apply**.
 
-**Cloud AI** requires an unlocked Linux Secret Service keyring and `secret-tool` (`libsecret` on Arch or `libsecret-tools` on Debian). Open **QuilleX → AI Provider**, pick DeepSeek, OpenAI, Claude or Gemini, enter your API key and click **Connect**. Allow Firefox’s permission request if prompted.
+**Cloud AI** requires an unlocked Linux Secret Service keyring and `secret-tool` (`libsecret` on Arch or `libsecret-tools` on Debian). Open the extension’s settings, select **AI Provider**, pick DeepSeek, OpenAI, Claude or Gemini, enter your API key and click **Connect**. Allow Firefox’s permission request if prompted.
 
 Cloud checks send your selection to the provider and may cost money. **Disconnect** deletes the saved key from your keyring. [Privacy details](PRIVACY.md) · [Advanced setup and removal](native/README.md)
+
+## Build the renamed preview
+
+Run `python3 package.py` from this repository. In a separate Firefox test profile, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `BruhWTHDidYouWrite-unsigned.zip`. Firefox removes the preview on restart.
+
+The Firefox ID, backup format, keyring lookup and helper paths retain their original identifiers for compatibility.

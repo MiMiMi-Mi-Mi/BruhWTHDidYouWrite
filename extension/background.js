@@ -13,11 +13,11 @@ browser.commands.onCommand.addListener(async (command, tab) => {
   if (!active?.id) return;
   const tabId = active.id;
   try {
-    await badge(tabId, '', 'QuilleX settings');
+    await badge(tabId, '', 'BruhWTHDidYouWrite settings');
     await browser.scripting.executeScript({target:{tabId},
       files:['selection.js','edits.js','panel.js','review.js']});
   } catch {
-    await badge(tabId, '!', 'QuilleX cannot access this page. Try a regular web page.').catch(()=>{});
+    await badge(tabId, '!', 'BruhWTHDidYouWrite cannot access this page. Try a regular web page.').catch(()=>{});
   }
 });
 
@@ -108,7 +108,7 @@ async function configure(message) {
         await browser.storage.local.set({ai});
       }
       const result=await browser.runtime.sendNativeMessage(host,{cloud:{action,provider,profile,key:message.key}});
-      if (!result?.ok || !result.models?.length) return {error:result?.error || 'Update the QuilleX helper first.'};
+      if (!result?.ok || !result.models?.length) return {error:result?.error || 'Update the BruhWTHDidYouWrite helper first.'};
       ai.entries[provider]={models:result.models,model:result.models[0]};
       ai.active=provider;
     } else if (action==='disconnect' && existing) {
@@ -163,7 +163,7 @@ browser.runtime.onMessage.addListener((message,sender) => {
   }
   if (message.type === 'ping' && sender.url?.split('#')[0] === browser.runtime.getURL('options.html')) {
     return browser.runtime.sendNativeMessage(host,{ping:true})
-      .catch(()=>({error:'Helper unavailable. Install the QuilleX native helper for this Firefox profile.'}));
+      .catch(()=>({error:'Helper unavailable. Install the BruhWTHDidYouWrite native helper for this Firefox profile.'}));
   }
   if (!sender.tab || sender.frameId !== 0) return;
   if (message.type === 'settings') return browser.runtime.openOptionsPage();

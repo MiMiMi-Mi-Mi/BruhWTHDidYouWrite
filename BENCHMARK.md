@@ -1,4 +1,6 @@
-# QuilleX 0.2.0 · Local model comparison
+# BruhWTHDidYouWrite · 0.2.0 · Local model comparison
+
+Historical results from the original QuilleX release. [Current installation guide](README.md#install-on-linux)
 
 **Decision** — Keep Qwen3 4B as the default. Neither model produced more corrections than the other on these two samples. The larger model took longer and used more memory. This is a small regression check, not a general evaluation of either model.
 

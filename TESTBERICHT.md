@@ -1,4 +1,6 @@
-# QuilleX 0.2.1 · Deutscher Praxistest
+# BruhWTHDidYouWrite · 0.2.1 · Deutscher Praxistest
+
+Archiv der damaligen QuilleX-Version. [Aktuelle Installationsanleitung](README.md#install-on-linux)
 
 Der historische Test prüfte Großschreibung, Kommas, Satzgrenzen und Wortstellung in einem deutschen Fachtext. Die automatische Korrektur blieb je nach Modell und Modus unvollständig. Die aktuellen Tests verwenden synthetische Beispiele.
 

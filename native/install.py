@@ -64,7 +64,7 @@ def get_model():
 
 def register():
     put(BASE / "cloud.py", Path(__file__).with_name("cloud.py").read_bytes())
-    reg = {"name": HOST, "description": "QuilleX writing assistant", "path": str(BASE / "host.py"),
+    reg = {"name": HOST, "description": "BruhWTHDidYouWrite writing assistant", "path": str(BASE / "host.py"),
            "type": "stdio", "allowed_extensions": ["quillex@local.invalid"]}
     put(BASE / "host.py", Path(__file__).with_name("host.py").read_bytes(), 0o700)
     put(MANIFEST, json.dumps(reg, indent=2).encode())

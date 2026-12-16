@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 import host
 
-REQUEST = dict(text="I dont use QuilleX.", mode="proofread", language="auto",
-               explain="de", style="natural", instructions="", protected=["QuilleX"], device="cpu")
+REQUEST = dict(text="I dont use BruhWTHDidYouWrite.", mode="proofread", language="auto",
+               explain="de", style="natural", instructions="", protected=["BruhWTHDidYouWrite"], device="cpu")
 FAKE = r'''#!/usr/bin/python3
 import sys,json,pathlib
 args=sys.argv
@@ -22,7 +22,7 @@ if "--help" in args:
     sys.exit(0)
 assert "dont" not in repr(args)
 prompt=pathlib.Path(args[args.index("-f")+1]).read_text()
-assert "I dont use QuilleX." in prompt
+assert "I dont use BruhWTHDidYouWrite." in prompt
 assert "German" in prompt
 schema=json.loads(args[args.index("-j")+1])
 if "edits" in schema["properties"]:
@@ -30,7 +30,7 @@ if "edits" in schema["properties"]:
     print(json.dumps({"edits":[dict(before="dont", after="don't", why="Ein Apostroph fehlt.", kind="spelling", occurrence=0)]}))
 else:
     assert "--device" not in args
-    print(json.dumps(dict(rewrite="I don't use QuilleX.",why="Zeichensetzung.")))
+    print(json.dumps(dict(rewrite="I don't use BruhWTHDidYouWrite.",why="Zeichensetzung.")))
 print("[end of text]")
 '''
 
@@ -67,7 +67,7 @@ class HostTest(unittest.TestCase):
         self.assertEqual(self.send({"ping": True}), dict(ok=True, model="local.gguf"))
         self.assertEqual(self.send(REQUEST)["edits"][0]["after"], "don't")
         rewrite = self.send(dict(REQUEST, mode="rewrite", device="gpu"))
-        self.assertEqual(rewrite["rewrite"], "I don't use QuilleX.")
+        self.assertEqual(rewrite["rewrite"], "I don't use BruhWTHDidYouWrite.")
         self.install("--uninstall")
         self.assertFalse(self.installed.exists() or self.manifest.exists())
         self.assertTrue(self.model.exists())

@@ -123,3 +123,6 @@ dialog .actions { justify-content: end; margin-top: 22px }
 @keyframes turn { to { transform:rotate(360deg) } }
 @media (prefers-reduced-motion:reduce) { #connections[aria-busy=true] #providerResult::before { animation:none } }
 @media(max-width:600px) { #connections .row { flex-wrap:wrap } #modelId { max-width:100% } }
+
+.brand span { font-size: 19px; line-height: 1.06 }
+.brand em { color: var(--accent); font-style: normal }

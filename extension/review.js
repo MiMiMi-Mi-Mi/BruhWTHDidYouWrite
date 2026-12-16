@@ -26,7 +26,7 @@
   window.addEventListener('pagehide',()=>close(false),{signal});
   if (!selection || selection.text.length > 4000) {
     const hint = document.createElement('div');
-    hint.textContent = selection ? 'QuilleX · Select up to 4,000 characters.' : 'QuilleX · Select text in a supported field first.';
+    hint.textContent = selection ? 'BruhWTHDidYouWrite · Select up to 4,000 characters.' : 'BruhWTHDidYouWrite · Select text in a supported field first.';
     hint.style.cssText = 'position:fixed;top:22px;left:50%;transform:translateX(-50%);background:#202224;border:1px solid #444;color:white;font:14px system-ui;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px #0004';
     hint.setAttribute('role','status');
     root.append(hint);

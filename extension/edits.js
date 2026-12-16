@@ -110,7 +110,7 @@
       }
     }
     const token = source => new RegExp('(?<!'+word.source+')'+source+'(?!'+word.source+')','giu');
-    suggest(token('quillex'), ()=>'QuilleX',
+    suggest(token('bruhwthdidyouwrite'), ()=>'BruhWTHDidYouWrite',
       'So wird der Name dieser Erweiterung geschrieben.', 'Use the extension’s preferred capitalization.');
     if (prefs.language==='en' || (prefs.language!=='de' && token('(?:the|because|think|have|changed|use|this|with|doesnt|should|would|could|im|dont)').test(text))) {
       suggest(/(?<![\p{L}\p{N}_])i(?=\s+\p{L}|['’](?:m|ll|d|ve)\b)/gu, ()=>'I',

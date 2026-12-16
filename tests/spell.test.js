@@ -15,9 +15,9 @@ const review=(text,model=[],prefs={})=>{
 };
 const edit=(before,after,kind='spelling')=>({before,after,kind,why:'test'});
 test('The dictionary catches a transposition with no model suggestions',()=>{
-  const text="The Quillex sample contains a difefrent typo.";
+  const text="The Bruhwthdidyouwrite sample contains a difefrent typo.";
   const {output,spell,missed}=review(text);
-  assert.equal(output,text.replace('difefrent','different').replace('Quillex','QuilleX'));
+  assert.equal(output,text.replace('difefrent','different').replace('Bruhwthdidyouwrite','BruhWTHDidYouWrite'));
   assert.equal(spell[0].before,'difefrent');
   assert.match(spell[0].why,/Swap/);
   assert.equal(missed,0);

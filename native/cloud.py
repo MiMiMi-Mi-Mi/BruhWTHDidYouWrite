@@ -31,7 +31,7 @@ def keyring(action, provider, profile, secret=None):
         raise ValueError
     args = ["/usr/bin/secret-tool", action]
     if action == "store":
-        args += ["--label=QuilleX · " + provider]
+        args += ["--label=BruhWTHDidYouWrite · " + provider]
     args += ["application", "quillex", "provider", provider, "profile", profile]
     try:
         proc = subprocess.run(args, input=secret.encode() if secret else b"",

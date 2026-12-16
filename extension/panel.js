@@ -1,4 +1,4 @@
-/* QuilleX selection panel. Model output always travels through text nodes. */
+/* BruhWTHDidYouWrite selection panel. Model output always travels through text nodes. */
 (() => {
   "use strict";
   const css = `
@@ -29,7 +29,8 @@
   button:disabled{opacity:.42;cursor:default}
   svg,img{display:block;flex:none}
   header{padding:16px 16px 12px 19px;gap:6px;flex-wrap:wrap}
-  .brand{gap:9px;font-size:17px;font-weight:650;letter-spacing:-.55px;margin-right:auto}
+  .wordmark em{color:#83ebc7;font-style:normal}
+  .brand{gap:7px;line-height:1.04;font-size:13px;font-weight:650;letter-spacing:-.55px;margin-right:auto}
   .icon{color:var(--muted);padding:6px}
   .line{height:15px;width:1px;background:var(--edge);margin:0 2px}
   .pillset{padding:2px 19px 16px;flex-wrap:wrap}
@@ -155,7 +156,7 @@
     panel.setAttribute("role","dialog");
     panel.tabIndex = -1;
     panel.style.outline = "none";
-    panel.setAttribute("aria-label","QuilleX writing assistant");
+    panel.setAttribute("aria-label","BruhWTHDidYouWrite writing assistant");
     panel.lang = "en";
     root.replaceChildren(style,panel);
     return function render(state) {
@@ -168,7 +169,7 @@
       const scroll = p.view === lastView ? panel.querySelector(".body")?.scrollTop : 0;
       lastView = p.view;
       const logo = quillLogo();
-      const header = el("header","",el("div","row brand",logo,"QuilleX"),
+      const header = el("header","",el("div","row brand",logo,el("span","wordmark", "Bruh",el("em","","WTH"),el("br",""),"DidYouWrite")),
         select("Text language",{auto:"Auto",en:"English",de:"Deutsch"},p.language,language=>cb.set({language})),
         el("span","line"),btn("Settings","icon",cb.settings,icon("settings",18)),btn("Close (Esc)","icon",cb.close,icon("close",18)));
       const names={local:'Local',openai:'OpenAI',deepseek:'DeepSeek',claude:'Claude',gemini:'Gemini',none:'No AI'};
