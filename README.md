@@ -2,7 +2,9 @@
 
 Proofread English and German text in Firefox on Linux. Select a passage and press **Ctrl+Shift+Space** to check spelling, grammar and punctuation or rewrite it. Review the changes, then press **Ctrl+Enter** to apply.
 
-**Version 1.1.2 · Unsigned preview.** This build uses a new Firefox extension ID. Permanent installation requires a fresh Mozilla signature.
+**[Download 1.1.2 for Linux](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/download/v1.1.2-experimental/BruhWTHDidYouWrite-1.1.2-Linux-signed.zip)** · [Signed XPI only](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/download/v1.1.2-experimental/BruhWTHDidYouWrite-1.1.2.xpi)
+
+Mozilla has signed the Firefox extension. Install it once and it stays installed after restarts. The Linux bundle includes the signed extension and the required helper.
 
 > [!WARNING]
 > BruhWTHDidYouWrite is experimental. Check suggestions before applying them.
@@ -11,11 +13,11 @@ Proofread English and German text in Firefox on Linux. Select a passage and pres
 
 You’ll need **Firefox 140+**, **Python 3.12+** and **x86-64 Linux**. Sandboxed browsers may need extra configuration.
 
-### 1. Prepare for a separate installation
+### 1. Download and extract
 
-If you use an earlier build, choose **Writing → Back up** before switching. Keep the backup private. Disconnect any saved providers in the old copy before uninstalling it. Disable the older extension to avoid shortcut conflicts.
+Extract the Linux bundle above. Open a terminal in the folder containing `setup.py`.
 
-Download and extract the [current source](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/archive/refs/heads/main.zip). Open a terminal in the folder containing `setup.py`.
+**Moving from an earlier version?** Firefox treats 1.1.2 as a separate add-on. In the old copy, choose **Writing → Back up** and keep the file private. Disconnect saved providers and disable the old copy to avoid shortcut conflicts. After installation, use **Writing → Restore**, check the shortcut and reconnect your providers.
 
 ### 2. Install the helper
 
@@ -26,13 +28,11 @@ Both modes need the new helper, even if an earlier version worked. Run **one** c
 | Local AI (default) | `python3 -I setup.py` | Downloads the model and CPU runtime. Allow 3 GB free. Text stays on your computer. |
 | Cloud AI | `python3 -I setup.py --cloud-only` | Skips the model download. Earlier model files stay in their original folder. |
 
-### 3. Test in Firefox
+### 3. Install in Firefox
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and select `extension/manifest.json` in the extracted folder.
-3. Use **Writing → Restore** to import your settings and dictionary. Reconnect any providers separately. Check your shortcut after restoring.
-
-Firefox removes temporary add-ons on restart. Back up changes before closing the browser.
+1. Press **Ctrl+Shift+A** and select **Extensions**.
+2. Open the gear menu and choose **Install Add-on From File…**.
+3. Select `BruhWTHDidYouWrite-1.1.2.xpi` from the extracted folder and confirm. Leave the XPI intact.
 
 ### 4. Check your first selection
 
