@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "QuilleX",
+  "description": "Check selected text on demand with a local Linux helper. No remote AI. Configure your shortcut in QuilleX settings.",
+  "version": "1.0.3",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "quillex@local.invalid",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "websiteContent",
+          "personalCommunications"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "action": {
+    "default_icon": "icon.svg",
+    "default_title": "QuilleX settings"
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "nativeMessaging",
+    "clipboardWrite"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "check-selection": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Space"
+      },
+      "description": "Review selected text"
+    }
+  }
+}

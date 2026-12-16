@@ -1,0 +1,110 @@
+#!/usr/bin/python3
+"""Per-user native messaging installer for standard Firefox on Linux."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+HOST = "qu_illex.local"
+BASE = Path.home() / ".local/share/quillex"
+MANIFEST = Path.home() / ".mozilla/native-messaging-hosts" / (HOST + ".json")
+NAME = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+URL = "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/" + NAME
+HASH = "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+
+
+def put(path, data, mode=0o600):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(data)
+    try:
+        os.chmod(tmp.name, mode)
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+
+def get_model():
+    path = BASE / NAME
+    if path.exists():
+        with path.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != HASH:
+                raise SystemExit(f"Unexpected checksum. Move {path} aside first.")
+        return path
+    if shutil.disk_usage(BASE).free < 2_600_000_000:
+        raise SystemExit("At least 2.6 GB of free storage is needed.")
+    print("Downloading Unsloth Qwen3 4B Instruct 2507 Q4_K_M (2.5 GB)…", flush=True)
+    digest = hashlib.sha256()
+    with tempfile.NamedTemporaryFile(dir=BASE, delete=False) as tmp:
+        try:
+            with urllib.request.urlopen(URL, timeout=90) as response:
+                if not response.url.startswith("https://"):
+                    raise SystemExit("Insecure model URL.")
+                while chunk := response.read(1024 * 1024):
+                    tmp.write(chunk)
+                    digest.update(chunk)
+                    if tmp.tell() > 2_600_000_000:
+                        raise SystemExit("Unexpected model size.")
+                    if tmp.tell() % (100 * 1024**2) == 0:
+                        print(f"{tmp.tell() // 1024**2} MiB", flush=True)
+            if digest.hexdigest() != HASH:
+                raise SystemExit("Checksum failed. Model discarded.")
+            tmp.flush()
+            os.replace(tmp.name, path)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
+    return path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    choices = parser.add_mutually_exclusive_group(required=True)
+    choices.add_argument("--model", type=Path, help="Local ChatML Instruct GGUF")
+    choices.add_argument("--download-model", action="store_true", help="Fetch and verify Qwen3 4B")
+    choices.add_argument("--uninstall", action="store_true", help="Keep model and Firefox preferences")
+    parser.add_argument("--binary", default="llama-completion")
+    args = parser.parse_args()
+    if sys.platform != "linux" or sys.version_info < (3, 11) or os.getuid() == 0:
+        raise SystemExit("Run as your regular Linux user with Python 3.11+.")
+    os.umask(0o077)
+    if MANIFEST.exists() and json.loads(MANIFEST.read_text()).get("path") != str(BASE / "host.py"):
+        raise SystemExit("A different native registration already exists.")
+    if args.uninstall:
+        for path in (MANIFEST, BASE / "host.py", BASE / "paths.json"):
+            path.unlink(missing_ok=True)
+        print(f"Registration removed. Kept any models in {BASE}.")
+        return
+    binary = shutil.which(os.path.expanduser(args.binary))
+    if not binary:
+        raise SystemExit("Install llama-completion first or pass --binary PATH. See native/README.md.")
+    binary = Path(binary).resolve()
+    help_text = subprocess.run([binary, "--help"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               timeout=15, check=True).stdout
+    for flag in (b"--no-conversation", b"--no-escape", b"--json-schema", b"--device",
+                 b"--no-display-prompt", b"--no-warmup", b"--file"):
+        if flag not in help_text:
+            raise SystemExit(f"Incompatible llama-completion. Missing {flag.decode()}.")
+    BASE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    model = get_model() if args.download_model else args.model.expanduser().resolve()
+    with model.open("rb") as f:
+        if f.read(4) != b"GGUF":
+            raise SystemExit("Expected a GGUF model.")
+    reg = {"name": HOST, "description": "QuilleX local editor", "path": str(BASE / "host.py"),
+           "type": "stdio", "allowed_extensions": ["quillex@local.invalid"]}
+    put(BASE / "host.py", Path(__file__).with_name("host.py").read_bytes(), 0o700)
+    put(BASE / "paths.json", json.dumps(dict(model=str(model), binary=str(binary))).encode())
+    put(MANIFEST, json.dumps(reg, indent=2).encode())
+    print(f"Registered {HOST} for Firefox. Model: {model.name}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        raise SystemExit(f"Installation failed: {error}")

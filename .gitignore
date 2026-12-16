@@ -1,0 +1,29 @@
+# Packages and local inference files
+*.zip
+*.xpi
+*.gguf
+*.safetensors
+models/
+llama-*/
+paths.json
+
+# Private settings and local credentials
+QuilleX-backup*.json
+QuilleX-dictionary*.json
+.env
+.env.*
+*.pem
+*.key
+
+# Development and test output
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.qa/
+.check/
+tests/*-results.txt
+*.log
+.vscode/
+.idea/
+.DS_Store

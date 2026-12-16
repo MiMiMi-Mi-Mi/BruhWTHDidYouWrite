@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · QuilleX</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="options.css">
+  <script defer src="options.js"></script>
+</head>
+<body>
+  <aside>
+    <div class="brand"><img src="icon.svg" width="36" height="36" alt="">QuilleX</div>
+    <div class="eyebrow">Settings</div>
+    <nav aria-label="Settings">
+      <a href="#writing"><i data-icon="pen"></i>Writing</a>
+      <a href="#dictionary"><i data-icon="book"></i>Dictionary<span id="total"></span></a>
+      <a href="#model"><i data-icon="cpu"></i>Local AI</a>
+    </nav>
+    <footer><i data-icon="shield"></i><div><b>Private by design</b>On shortcut only, selected text and preferences go to the local Linux helper. No cloud AI.</div></footer>
+  </aside>
+  <main>
+    <div id="feedback" role="status" hidden></div>
+    <section id="writing">
+      <header><h1>Writing</h1><p>QuilleX remembers your last choices, including changes in the popup.</p></header>
+      <h2>Activation</h2>
+      <div class="panel">
+        <div class="row"><div><b>Keyboard shortcut</b><small>Select text in Firefox, then press this shortcut.</small></div>
+          <div class="actions"><button id="shortcut" aria-label="Change keyboard shortcut" title="Press to record a new shortcut"></button><button class="icon" id="reset" title="Reset shortcut" aria-label="Reset shortcut" data-icon="reset"></button></div>
+        </div>
+      </div>
+      <h2>Corrections</h2>
+      <div class="panel">
+        <div class="row"><label for="mode">Mode<small>Keep your wording or rework the entire selection.</small></label>
+          <select id="mode" data-setting><option value="proofread">Proofread</option><option value="rewrite">Rewrite</option></select>
+        </div>
+        <div id="checks">
+          <label class="row"><span>Spelling<small>Fix typos, capitalization and dictionary spellings.</small></span><input type="checkbox" id="spelling" data-setting role="switch"></label>
+          <label class="row"><span>Grammar<small>Check agreement, sentence boundaries, periods, commas, hyphens and contractions.</small></span><input type="checkbox" id="grammar" data-setting role="switch"></label>
+        </div>
+        <div class="row" id="tone" hidden><label for="style">Rewrite style<small>Choose the tone of the new text.</small></label>
+          <select id="style" data-setting><option>Natural</option><option>Professional</option><option>Casual</option><option>Concise</option><option>Formal</option></select>
+        </div>
+        <div class="row"><label for="view">Preview<small>Choose what you see first in the popup.</small></label>
+          <select id="view" data-setting><option value="changes">Changes</option><option value="corrected">Corrected</option><option value="learn">Learn</option></select>
+        </div>
+      </div>
+      <h2>Languages</h2>
+      <div class="panel">
+        <div class="row"><label for="language">Writing language</label><select id="language" data-setting><option value="auto">Auto-detect</option><option value="en">English</option><option value="de">Deutsch</option></select></div>
+        <div class="row"><label for="explain">Explanations<small>Learn the rules in your preferred language.</small></label><select id="explain" data-setting><option value="auto">Automatic</option><option value="en">English</option><option value="de">Deutsch</option></select></div>
+      </div>
+      <h2>Move to another installation</h2>
+      <div class="panel">
+        <div class="row"><div>Local backup<small>Includes instructions, dictionary, preferences and shortcut. Keep this file private.</small></div>
+          <div class="actions"><button id="backup">Back up</button><button id="restore">Restore</button>
+          <input type="file" id="backupFile" accept=".json" hidden></div></div>
+      </div>
+    </section>
+    <section id="dictionary" hidden>
+      <header><h1>Dictionary</h1><p>Protect names, set preferred spellings and flag recurring mistakes.</p></header>
+      <div class="toolbar">
+        <label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="Search dictionary" placeholder="Search dictionary"></label>
+        <button id="add" class="primary"><i data-icon="plus"></i>Add word</button>
+      </div>
+      <div class="panel" id="entries"></div>
+      <div class="actions filebar">
+        <button id="import"><i data-icon="upload"></i>Import</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <button id="export"><i data-icon="download"></i>Export</button>
+      </div>
+      <p class="note">Imports add new entries and keep your existing rules.</p>
+    </section>
+    <section id="model" hidden>
+      <header><h1>Local AI</h1><p>Run a check on demand. The model unloads when the check finishes.</p></header>
+      <h2>Proofreading</h2>
+      <div class="panel">
+        <label class="row"><span>Local word lists<small>Check spelling against English and German words before asking the model. Your personal dictionary takes priority.</small></span><input type="checkbox" id="wordLists" data-setting role="switch"></label>
+        <div class="row"><span>FrequencyWords<small>31,990 English entries · 49,339 German entries</small></span><a href="lexicons/NOTES.txt" target="_blank" rel="noopener">Credits</a></div>
+      </div>
+      <h2>Inference</h2>
+      <div class="panel">
+        <div class="row"><label for="device">Processor<small>Choose CPU to keep GPU memory free for games.</small></label><select id="device" data-setting><option value="gpu">Prefer GPU</option><option value="cpu">CPU only</option></select></div>
+        <div class="row"><div><b>Native helper</b><small id="status" role="status">Check the local setup without analyzing text.</small></div><button id="ping">Test connection</button></div>
+      </div>
+      <h2><label for="instructions">Custom instructions</label></h2>
+      <div class="panel pad">
+        <textarea id="instructions" maxlength="1500" rows="7" placeholder="Keep my informal tone. Preserve code and technical names. Give short explanations."></textarea>
+        <div class="counter"><small>These preferences accompany each check.</small><small id="count"></small></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="form">
+      <h2 id="editorTitle">Add word</h2>
+      <label>Word or phrase<input id="word" required maxlength="80" autocomplete="off"></label>
+      <label>Rule<select id="rule"><option value="protect">Never correct</option><option value="prefer">Preferred spelling</option><option value="flag">Always flag</option></select></label>
+      <label id="replacementRow"><span id="replacementLabel">Replacement</span><input id="replacement" maxlength="80" autocomplete="off"></label>
+      <small id="issue" role="alert"></small>
+      <div class="actions"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save word</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

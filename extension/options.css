@@ -1,0 +1,102 @@
+:root {
+  color-scheme: dark;
+  --bg: #171819;
+  --panel: #222325;
+  --text: #f3f5f4;
+  --muted: #a7adae;
+  --line: #343638;
+  --accent: #83ebc7;
+  --red: #ff9a97;
+  font: 15px/1.45 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; display: grid; grid-template-columns: 248px 1fr; min-height: 100vh }
+aside { padding: 38px 18px; display: flex; flex-direction: column; background: #111213; border-right: 1px solid #282a2b; height: 100vh; position: sticky; top: 0; overflow: auto }
+.brand, a, .actions, button, .search, footer { display: flex; align-items: center; gap: 9px }
+.brand { font-size: 23px; font-weight: 650; letter-spacing: -.8px; padding-left: 11px }
+.eyebrow { text-transform: uppercase; margin: 50px 14px 14px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 1.65px }
+a { color: #bcbfc2; border-radius: 10px; text-decoration: none; padding: 12px 15px; font-weight: 500; margin: 3px 0; gap: 13px }
+a:hover { background: var(--panel); color: var(--text) }
+a[aria-current] { background: #20332e; color: var(--accent) }
+#total { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums }
+footer { align-items: start; color: var(--muted); font-size: 12px; margin-top: auto; padding: 40px 12px 0; line-height: 1.6 }
+footer b { color: var(--text); font-size: 13px; display: block; margin-bottom: 4px }
+footer svg { color: var(--accent); margin-top: 2px }
+svg { flex: 0 0 auto; display: block; width: 18px; height: 18px }
+main { min-width: 0; padding: 58px clamp(22px,6vw,90px) 68px }
+section { margin: auto; max-width: 740px }
+h1, h2, p { margin: 0 }
+h1 { font-size: 32px; font-weight: 630; letter-spacing: -1px }
+p { color: var(--muted); margin-top: 6px; font-size: 14px }
+h2 { font-size: 16px; font-weight: 600; margin: 31px 0 12px; letter-spacing: -.2px }
+.panel { background: var(--panel); border: 1px solid var(--line); padding: 0 21px; border-radius: 16px }
+.row, .toolbar, .counter { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+.row { padding: 17px 0; min-height: 70px; font-weight: 500; overflow-wrap: anywhere }
+.row + .row, #checks, #checks + div[hidden] + .row { border-top: 1px solid var(--line) }
+b, label { font-weight: 550 }
+small { font-weight: 400; color: var(--muted); display: block; margin-top: 4px; font-size: 13px }
+input, select, textarea, button { font: inherit; color: inherit; background: #2b2d2f; border: 1px solid #424447; border-radius: 9px; font-size: 14px; min-width: 0; max-width: 100%; padding: 8px 12px }
+input:not([type=checkbox]), textarea { background: #191a1c }
+select, button { cursor: pointer; min-height: 38px; font-weight: 500; flex-shrink: 0 }
+select { min-width: 148px }
+button { justify-content: center; white-space: nowrap; gap: 7px; transition: background .13s ease }
+button:disabled { opacity: .5; cursor: default }
+button:not(:disabled):hover, select:hover { background: #393b3e }
+button.primary { background: var(--accent); color: #10251e; border: 0; padding: 9px 16px; font-weight: 620 }
+button.primary:not(:disabled):hover { background: #acf6dd }
+button.icon { background: transparent; padding: 8px; border: 0; color: var(--muted) }
+.icon:hover { color: white }
+.icon.delete:hover { color: var(--red) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+input[type=checkbox] { appearance: none; flex: 0 0 auto; width: 40px; height: 23px; background: #56595c; cursor: pointer; padding: 3px; margin: 0; border-radius: 99px; border: none }
+input[type=checkbox]::before { content:""; display:block; width: 17px; height: 17px; border-radius: 50%; background: white; transition: transform .14s }
+input:checked[type=checkbox] { background: var(--accent) }
+input:checked[type=checkbox]::before { transform: translateX(17px); background: #10251e }
+#shortcut { background: transparent; border: none; padding: 5px; gap: 5px; color: var(--accent) }
+kbd { font: 500 13px system-ui; padding: 5px 9px; background: #303234; color: var(--text); border-radius: 6px; border: 1px solid #47494c; border-bottom-width: 2px }
+#shortcut:hover kbd { border-color: var(--accent) }
+#feedback { position: fixed; bottom: 20px; right: 24px; padding: 10px 15px; background: #252b29; color: var(--accent); border: 1px solid #45584e; border-radius: 12px; z-index: 1; font-size: 14px; max-width: min(390px,85vw); box-shadow: 0 8px 22px #0005 }
+#feedback.error, #issue, #status.error { color: var(--red) }
+#feedback.error { background: #302221; border-color: #78403f }
+.toolbar { margin: 32px 0 16px }
+.search { position: relative; flex: 1; min-width: 0 }
+.search svg { position: absolute; left: 13px; color: var(--muted) }
+.search input { padding: 9px 10px 9px 40px; background: var(--panel); width: 100%; border-color: var(--line) }
+.empty { padding: 52px 0; text-align: center }
+.empty svg { width: 32px; height: 32px; margin: 0 auto 15px; color: var(--accent) }
+.empty p { margin: 5px auto; max-width: 300px }
+.filebar { margin-top: 20px }
+.note { font-size: 13px; margin-top: 10px }
+.pad { padding: 18px }
+textarea { width: 100%; min-height: 105px; resize: vertical; line-height: 1.65 }
+#count { white-space: nowrap }
+dialog { width: min(430px,93vw); background: var(--panel); color: var(--text); border: 1px solid #3e4041; border-radius: 19px; padding: 25px; box-shadow: 0 12px 60px #0007 }
+dialog::backdrop { background: #000a }
+dialog h2 { margin-top: 0; font-size: 21px }
+dialog label { display: block; margin: 16px 0; font-size: 14px }
+dialog input, dialog select { display: block; width: 100%; margin-top: 7px }
+dialog .actions { justify-content: end; margin-top: 22px }
+@media (max-width: 850px) {
+  body { display: block }
+  aside { position: static; height: auto; padding: 18px 22px 10px; border-bottom: 1px solid var(--line); border-right: 0 }
+  .brand { padding: 0; font-size: 20px }
+  nav { display: flex; gap: 6px; margin-top: 10px }
+  a { padding: 9px 12px; gap: 7px; font-size: 14px }
+  footer, .eyebrow, #total { display: none }
+  main { padding: 24px 20px 50px }
+}
+@media (max-width: 540px) {
+  aside { padding: 14px }
+  nav { gap: 2px }
+  a { padding: 9px; font-size: 13px }
+  a svg { display: none }
+  .panel { padding: 0 14px }
+  .row:not(label), .toolbar { flex-wrap: wrap; gap: 10px }
+  .row:not(label) > label, .search { min-width: 100% }
+  .pad { padding: 14px }
+  main { padding-inline: 14px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

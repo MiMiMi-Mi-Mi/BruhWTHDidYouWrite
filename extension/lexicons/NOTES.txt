@@ -1,0 +1,31 @@
+QuilleX frequency dictionaries
+
+en.txt and de.txt are adaptations of the English and German 2018 50k lists
+from FrequencyWords by Hermit Dave and contributors, based on the
+OpenSubtitles 2018 corpus. Original data and these two adapted lists
+are licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+See CC-BY-SA-4.0.txt for the license.
+https://github.com/hermitdave/FrequencyWords/tree/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018
+https://opus.nlpl.eu/OpenSubtitles2018.php
+
+Changes by QuilleX contributors: normalized Unicode, filtered characters,
+deduplicated, ranked by frequency, omitted counts. English entries were
+also checked against the SCOWL US dictionary via Hunspell. See SCOWL.txt
+for notices. tools/lexicons.py in the source package reproduces the lists.
+These lists include informal words and may omit valid words or include
+misspellings. No endorsement by the original authors is implied.
+
+de-case.txt is an adaptation of german-nouns 1.2.5 by Gregor Weichbrodt
+and German Wiktionary contributors, distributed under CC BY-SA 4.0.
+https://github.com/gambolputty/german-nouns
+https://pypi.org/project/german-nouns/1.2.5/
+https://de.wiktionary.org/
+https://creativecommons.org/licenses/by-sa/4.0/
+See CC-BY-SA-4.0.txt. QuilleX extracted noun forms, filtered ambiguous
+lowercase forms, lowercased, deduplicated and sorted the remaining forms.
+To regenerate with libhunspell 1.7, place LibreOffice's de_DE_frami.aff
+and de_DE_frami.dic from https://github.com/LibreOffice/dictionaries/tree/master/de
+alongside the wheel as de_DE.aff and de_DE.dic. Run from the source root
+python3 tools/nouns.py /path/to/german_nouns-1.2.5-py3-none-any.whl
+Input hashes are checked by the script. Only the generated text is bundled.
