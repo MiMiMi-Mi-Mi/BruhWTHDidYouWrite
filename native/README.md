@@ -1,6 +1,6 @@
 # QuilleX helper
 
-For API providers use the [cloud-only setup](../README.md#cloud-only-setup-or-helper-upgrade). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
+For API providers use the [cloud-only setup](../README.md#2-install-the-helper). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
 
 ## Optional local engine
 
