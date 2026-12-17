@@ -103,14 +103,14 @@
     return false;
   }
 
-  function check(text, prefs = {}, lists = {}, protectedWords = []) {
+  function check(text, prefs = {}, lists = {}, protectedWords = [], indexed = null) {
     if (!text || text.length>4000 || prefs.mode==='rewrite') return [];
     const words = wordsIn(text, protectedWords);
     if (!words.some(w=>w.word.length >= 3)) return [];
     const dictionaries = [];
     for (const lang of ['en','de']) {
-      if (lists[lang] && (!prefs.language || prefs.language==='auto' || prefs.language===lang))
-        dictionaries.push([lang,index(lists[lang])]);
+      if (lists[lang] && (indexed || !prefs.language || prefs.language==='auto' || prefs.language===lang))
+        dictionaries.push([lang,indexed?.[lang] || index(lists[lang])]);
     }
     if (!dictionaries.length) return [];
     const votes = {en:0,de:0};
@@ -119,7 +119,7 @@
         if (ranks.get(word)<=5000) votes[lang]++;
       }
     }
-    const dominant = Math.abs(votes.en-votes.de)<2 ? null : votes.en>votes.de ? 'en':'de';
+    const dominant = indexed ? prefs.language : Math.abs(votes.en-votes.de)<2 ? null : votes.en>votes.de ? 'en':'de';
     const terms=globalThis.BruhEdits?.technical;
     for (const [,ranks] of dictionaries) for (const term of terms || [])
       ranks.set(term,Math.min(3500,ranks.get(term) || Infinity));
@@ -150,5 +150,5 @@
     return edits;
   }
 
-  globalThis.BruhSpell = Object.freeze({check});
+  globalThis.BruhSpell = Object.freeze({check,index});
 })();

@@ -32,7 +32,7 @@ class CloudTests(unittest.TestCase):
             subprocess.run([sys.executable, "-I", setup, "--cloud-only"], check=True,
                            env=env, stdout=subprocess.PIPE, timeout=8)
             root = Path(home) / ".local/share/bruhwthdidyouwrite"
-            self.assertEqual({f.name for f in root.iterdir()}, {"host.py", "cloud.py"})
+            self.assertEqual({f.name for f in root.iterdir()}, {"host.py", "cloud.py", "proof.py"})
             raw = json.dumps({"cloud": {"action":"check", "provider":"invalid", "profile":PROFILE}}).encode()
             result = subprocess.run([root / "host.py"], input=struct.pack("=I", len(raw)) + raw,
                                     env=env, capture_output=True, check=True, timeout=4)
@@ -51,18 +51,20 @@ class CloudTests(unittest.TestCase):
                 result=invoke("connect", provider, key=TEST_VALUE)
                 self.assertEqual(result, {"ok":True,"models":[model]})
                 vault.assert_called_with("store",provider,PROFILE,TEST_VALUE)
-                for mode in ("proofread","rewrite"):
-                    expected={"edits":[]} if mode=="proofread" else {"rewrite":"Welcome.","why":"Tone"}
-                    text=json.dumps(expected)
-                    exchange.return_value={"choices":[{"message":{"content":text}}],
-                        "content":[{"type":"text","text":text}],
-                        "candidates":[{"content":{"parts":[{"text":text}]}}]}
-                    with patch("host.infer",side_effect=AssertionError):
-                        self.assertEqual(invoke("check",provider,model=model,request=dict(REQUEST,mode=mode)),expected)
-                    body=json.dumps(exchange.call_args.args[3])
-                    self.assertIn("Hello.",body)
-                    self.assertNotIn("private", body)
-                    self.assertNotIn(TEST_VALUE,body)
+                with patch("cloud.complete", side_effect=AssertionError):
+                    self.assertIn("error",invoke("check",provider,model=model,request=REQUEST))
+                mode="rewrite"
+                expected= {"rewrite":"Welcome.","why":"Tone"}
+                text=json.dumps(expected)
+                exchange.return_value={"choices":[{"message":{"content":text}}],
+                    "content":[{"type":"text","text":text}],
+                    "candidates":[{"content":{"parts":[{"text":text}]}}]}
+                with patch("host.infer",side_effect=AssertionError):
+                    self.assertEqual(invoke("check",provider,model=model,request=dict(REQUEST,mode=mode)),expected)
+                body=json.dumps(exchange.call_args.args[3])
+                self.assertIn("Hello.",body)
+                self.assertNotIn("private", body)
+                self.assertNotIn(TEST_VALUE,body)
                 self.assertEqual(invoke("disconnect",provider),{"ok":True})
                 vault.assert_called_with("clear",provider,PROFILE)
 

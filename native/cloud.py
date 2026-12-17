@@ -154,7 +154,7 @@ def handle(data, validate, messages, parse):
             raise ValueError
         request = data["request"]
         validate(request)
-        if request["style"] not in ("Natural", "Casual", "Professional", "Formal", "Concise"):
+        if request["mode"] != "rewrite" or request["style"] not in ("Natural", "Casual", "Professional", "Formal", "Concise"):
             raise ValueError
         # Construct a fresh payload. Never forward a dictionary, custom instructions or page metadata.
         system, _ = messages(dict(request, instructions="", protected=[]))

@@ -1,14 +1,14 @@
-# BruhWTHDidYouWrite 1.1 privacy notice
+# BruhWTHDidYouWrite 1.2 privacy notice
 
-## Local by default
+## Local proofreading
 
-BruhWTHDidYouWrite injects review code into the active page on the configured shortcut. Select only text you want checked. The local model runs in a short-lived Linux helper. The local installer downloads software and weights. Checking locally requires no provider account or remote inference. Local word lists and dictionary processing run on demand in Firefox.
+BruhWTHDidYouWrite injects review code into the active page on the configured shortcut. Select only text you want checked. German and English proofreading runs on demand. A short-lived Linux helper loads local models and available Hunspell dictionaries. No remote fallback is used. The local installer downloads software and weights. Checking locally requires no provider account or remote inference. Local word lists and dictionary processing run on demand in Firefox.
 
 ## Optional cloud processing
 
-Connect activates a provider and authorizes sending future selections to it. Firefox may ask for permission to use authentication information. Key verification requests the provider's model list without a writing sample. The helper uses HTTPS directly to the selected service, without a BruhWTHDidYouWrite server. It sends the provider credential in a request header. Providers see connection metadata such as your IP address and account.
+Connect selects a provider for Rewrite. With a cloud provider selected, new selections open in local proofreading mode. Firefox may ask for permission to use authentication information. Key verification requests the provider's model list without a writing sample. The helper uses HTTPS directly to the selected service, without a BruhWTHDidYouWrite server. It sends the provider credential in a request header. Providers see connection metadata such as your IP address and account.
 
-Each cloud check sends the entire selected text, including selected names, links, code and protected words, along with editing instructions, language choices, mode and rewrite style when used. Text is not automatically redacted. There is no separate per-check confirmation. Changing the provider, language, rewrite mode or style in the popup can send another request and incur API charges. Switching spelling or grammar within proofreading filters the result locally.
+Choosing Rewrite with a cloud provider sends the entire selected text, including selected names, links, code and protected words, along with editing instructions, language choices, mode and rewrite style when used. Text is not automatically redacted. There is no separate per-check confirmation. While in Rewrite, changing the provider, language or style in the popup can send another request and incur API charges. Switching proofreading categories only changes the local preview.
 
 BruhWTHDidYouWrite does not send the surrounding page, browsing history, site URL, full dictionary, custom instructions or clipboard contents to the provider. A URL or other information inside selected text is still transmitted. There is no tracking, analytics or automatic switch to a different AI if a check fails. Any remaining local rule suggestions are labeled as a partial check.
 
@@ -29,4 +29,4 @@ The key is briefly present in Firefox during setup and in the native helper duri
 
 Firefox keeps connection metadata, model preferences, dictionary and instructions locally. BruhWTHDidYouWrite keeps review text in memory while the popup is open. It does not create a text history. Copy writes to the clipboard. The website may save text you apply. Personal dictionary entries and settings exports can contain personal data.
 
-Select Local AI and choose Use provider to stop cloud checks by default. Close open reviews when switching defaults. Disconnect removes that provider's key and connection for this profile. Disconnect all keys before uninstalling or deleting the Firefox profile. If necessary, remove the BruhWTHDidYouWrite entries using the desktop keyring manager. Revoke a compromised key at the provider. Cancellation and deletion cannot retract a completed transmission. Contact the selected provider for requests about data it has received.
+Select Local AI and choose Use provider to use local Qwen for Rewrite. Close open reviews when switching defaults. Disconnect removes that provider's key and connection for this profile. Disconnect all keys before uninstalling or deleting the Firefox profile. If necessary, remove the BruhWTHDidYouWrite entries using the desktop keyring manager. Revoke a compromised key at the provider. Cancellation and deletion cannot retract a completed transmission. Contact the selected provider for requests about data it has received.

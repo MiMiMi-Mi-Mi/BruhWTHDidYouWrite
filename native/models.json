@@ -1,0 +1,28 @@
+{
+  "de": {
+    "revision": "ce1b1928fb8eabc5f78614817496e44f7db5caf9",
+    "files": {
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "NOTICE": "458b8cdda1e7a297f55d201402611ec8b99d922c4ae000fd4d82c88277e78ac6",
+      "config.json": "866d02742dd9d704554f306af4e11b46b223a72e8054c7fd69d286a770f8460c",
+      "gector-meta.json": "5835361fea7da45c02785a9a7cdb915799846983fa654c5a735d85826549774e",
+      "language-rules.json": "c4a0108c708fa4424781e4d6b9ecf2af19164e5a7fda0327376604f409540a95",
+      "model.onnx": "d7910ce190719b8341d35edbdf2672e38ac477edb775733128fe8798a4ba8386",
+      "tokenizer.json": "45253db94c657c7b89880de2c8872e10cd0561577e9393e1f5f4df27b0165087",
+      "verb-form-vocab.txt": "f51bcf4a644075f75f15c7e79a8ce46a0942162902916a9a75cc6e1064c53263"
+    }
+  },
+  "en": {
+    "revision": "354551555cd94befefccfabe3f77abc3a7641ca6",
+    "files": {
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "NOTICE": "b1db6f06881c41881f7defbde425122f6c4c29c1eaec33fea7c43bde4170e7a3",
+      "config.json": "ddd9e3b56a65c26ee49340ca866585a378f1396823ba6918870668d2e40683ed",
+      "gector-meta.json": "6e39b2179ce36db23f14c7f4c40baa8d5201cc2385278f3effa8602e6d7a2ade",
+      "language-rules.json": "4320808c4dafcc06611dd664661240868ed05c592cefe27aee65a002899fc676",
+      "model.onnx": "fe80ee10aa344b9aa3ffd8a11e1c8b7bc5fefca79df0e03d1599629b7cb47af3",
+      "tokenizer.json": "343989712a36cd8b253efeaf8baf6a08b9d2583f78e395e83832e8ee9f8d8ee1",
+      "verb-form-vocab.txt": "191298bbb8a5bc61efceb753fe092e10c838b0ac06eb1cc883e067d8cbc9deed"
+    }
+  }
+}

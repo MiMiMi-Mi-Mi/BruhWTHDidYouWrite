@@ -605,5 +605,5 @@
     return count;
   }
 
-  globalThis.BruhEdits = Object.freeze({technical,germanText,parse, compose, protectedWords,validate});
+  globalThis.BruhEdits = Object.freeze({technical,anchors,dictionaryEdits,germanText,parse, compose, protectedWords,validate});
 })();

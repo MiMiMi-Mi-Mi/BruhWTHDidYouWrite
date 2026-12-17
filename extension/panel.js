@@ -33,7 +33,9 @@
   .brand{gap:7px;line-height:1.04;font-size:13px;font-weight:650;letter-spacing:-.55px;margin-right:auto}
   .icon{color:var(--muted);padding:6px}
   .line{height:15px;width:1px;background:var(--edge);margin:0 2px}
-  .pillset{padding:2px 19px 16px;flex-wrap:wrap}
+  .pillset{padding:2px 16px 13px;flex-wrap:wrap;justify-content:flex-start}
+  .pill .badge{font-size:10px;line-height:16px;min-width:16px;padding:0 3px}
+  .pill[aria-pressed=false] .badge{background:#ffffff0b;color:inherit}
   .pill{border:1px solid #3c3e41;border-radius:99px;color:#c4c6ca;font-size:12px;padding:7px 11px;gap:6px}
   .pill[aria-pressed=true]{color:var(--a);background:#83ebc715;border-color:#83ebc73b}
   .pill[aria-pressed=true]:hover{background:#83ebc723}
@@ -180,12 +182,18 @@
       provider.disabled=loading;
       provider.style.color=p.provider && p.provider!=='local'?'#ffcd91':'#83ebc7';
       provider.style.maxWidth='100px';
-      header.insertBefore(provider,header.children[1]);
+      if (rewrite) header.insertBefore(provider,header.children[1]);
+      else header.insertBefore(el('span','tag','Local'),header.children[1]);
       function pill(key) {
         const on = !rewrite && p[key];
-        return press(btn(cap(key),"pill",()=>cb.set(rewrite ? {mode:"proofread",spelling:key==="spelling",grammar:key==="grammar"} : {mode:"proofread",[key]:!on}),icon(on?"check":"plus",14),cap(key)),on);
+        const count=edits.filter(e=>!e.rejected &&
+          (e.kind===key || (key==="spelling" && e.kind==="dictionary"))).length;
+        const change=()=>cb.set({mode:"proofread",[key]:!on});
+        const button=btn(cap(key),"pill",change,icon(on?"check":"plus",14),cap(key));
+        if (!rewrite && !loading) button.append(el("span","badge",String(count)));
+        return press(button,on);
       }
-      const modes = el("div","pillset",pill("spelling"),pill("grammar"),
+      const modes = el("div","pillset",pill("spelling"),pill("grammar"),pill("capitalization"),pill("punctuation"),
         press(btn("Rewrite","pill wand",()=>cb.set({mode:rewrite?"proofread":"rewrite"}),icon("wand",15),"Rewrite"),rewrite));
       if (rewrite) modes.append(select("Rewrite style",Object.fromEntries(styles.map(s=>[s,s])),p.style,style=>cb.set({style})));
       const tabs = el("div","tablist");
@@ -201,7 +209,7 @@
       const links = new Map();
       function card(edit, carousel) {
         const box = el("article","card");
-        const top = el("div","row",el("span","tag",cap(edit.kind)+(edit.source==="lexicon"?" · Word list":"")+(edit.rejected?" · Rejected":"")));
+        const top = el("div","row",el("span","tag",cap(edit.kind)+(edit.source==="lexicon"?" · Word list":edit.source?" · "+edit.source:"")+(edit.rejected?" · Rejected":"")));
         if (carousel && review.length > 1) {
           const index = review.indexOf(edit);
           const step = n => show(review[(index+review.length+n)%review.length],n);
@@ -244,7 +252,7 @@
         if (step) details.querySelectorAll(".icon")[step===1?1:0]?.focus({preventScroll:true});
       }
       if (loading || error) {
-        const msg = el("div","message"+(error?" error":""),error || ((rewrite?"Rewriting":"Checking") + (p.provider && p.provider!=="local"?" with "+names[p.provider]+"…":" locally…")));
+        const msg = el("div","message"+(error?" error":""),error || ((rewrite?"Rewriting":"Checking") + (rewrite && p.provider && p.provider!=="local"?" with "+names[p.provider]+"…":" locally…")));
         msg.setAttribute("role",error?"alert":"status");
         if (error) msg.append(el("div","row",btn("Retry","",cb.retry,"Retry"),btn("Open settings","",cb.settings,"Settings")));
         else {
@@ -293,9 +301,7 @@
           preview.append(text.slice(offset));
         }
         body.append(preview,details);
-        if (!review.length) details.append(el("div","notice",!rewrite && p.spelling!==p.grammar
-          ? (p.spelling?"No spelling changes enabled. Grammar is off.":"No grammar changes enabled. Spelling is off.")
-          : edits.length?"No suggestions enabled":"No changes suggested"));
+        if (!review.length) details.append(el("div","notice",edits.length?"No suggestions enabled":"No changes suggested"));
         else if (p.view==="learn") details.append(...review.map(e=>card(e,false)));
         else if (p.view==="changes") show(review.find(e=>e.id===selected) || review[0]);
       }

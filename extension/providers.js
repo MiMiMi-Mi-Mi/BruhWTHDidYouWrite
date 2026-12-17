@@ -55,13 +55,13 @@
     byId('linked').hidden=byId('chooseModel').hidden=!entry;
     byId('privacyLink').hidden=local;
     byId('enableRow').hidden=id===ai.active || (!local && !entry);
-    byId('enablePrompt').textContent='Use '+names[id]+' for new checks';
+    byId('enablePrompt').textContent='Use '+names[id]+' for rewrites';
     menu.replaceChildren();
     if (local) return;
     const [create,privacy,billing]=links[id];
     byId('privacyLink').href=privacy;
     byId('getKey').href=create;
-    byId('warningText').textContent='Connecting activates '+names[id]+'. When you check text, your selection goes to '+names[id]+'. This is less private than local AI. Avoid sensitive text. API charges may apply.';
+    byId('warningText').textContent='Connecting activates '+names[id]+'. When you click Rewrite, your selection goes to '+names[id]+'. This is less private than local AI. Avoid sensitive text. API charges may apply.';
     byId('billing').textContent=billing || '';
     if (!entry) {keyField();return;}
     byId('connectedTo').textContent='Connected to '+names[id];

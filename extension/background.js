@@ -15,7 +15,7 @@ browser.commands.onCommand.addListener(async (command, tab) => {
   try {
     await badge(tabId, '', 'BruhWTHDidYouWrite settings');
     await browser.scripting.executeScript({target:{tabId},
-      files:['selection.js','edits.js','panel.js','review.js']});
+      files:['selection.js','edits.js','proof.js','panel.js','review.js']});
   } catch {
     await badge(tabId, '!', 'BruhWTHDidYouWrite cannot access this page. Try a regular web page.').catch(()=>{});
   }
@@ -37,23 +37,9 @@ function spellCheck(request,signal) {
     signal.addEventListener('abort',cancel,{once:true});
     worker.onmessage = event=>finish(event.data);
     worker.onerror = ()=>finish(null);
-    const {text,language,explain,protected:terms} = request;
-    worker.postMessage({text,language,explain,protected:terms});
+    const {text,language,explain,parts,protected:terms} = request;
+    worker.postMessage({text,language,explain,parts,protected:terms});
   }).catch(()=>null);
-}
-
-function contextualRequest(request,candidates) {
-  if (!candidates?.length) return request;
-  let instructions = request.instructions;
-  const header = ' Review these tentative spellings in context, keeping names and slang intact. ';
-  let hints = '';
-  for (const {before,after} of candidates) {
-    if (before.toLowerCase()===after.toLowerCase()) continue;
-    const next = before+' → '+after+'. ';
-    if (instructions.length+header.length+hints.length+next.length>2000) break;
-    hints+=next;
-  }
-  return hints ? {...request,instructions:instructions+header+hints} : request;
 }
 
 function infer(request,signal) {
@@ -118,7 +104,7 @@ async function configure(message) {
       delete ai.entries[provider];
       if (ai.active===provider) {
         const local=await browser.runtime.sendNativeMessage(host,{ping:true}).catch(()=>null);
-        ai.active=local?.ok?'local':'none';
+        ai.active=local?.ok && local.rewrite!==false?'local':'none';
       }
     } else return {error:'That connection changed. Reopen settings.'};
     await browser.storage.local.set({ai});
@@ -129,6 +115,7 @@ async function configure(message) {
 }
 
 async function remoteRequest(request, provider, signal) {
+  if (request.mode!=='rewrite') return {error:'Only Rewrite can use a provider.'};
   const {ai}=await browser.storage.local.get('ai');
   const entry=ai?.entries?.[provider];
   if (!providers.includes(provider) || !entry || !await credentialsAllowed())
@@ -146,9 +133,15 @@ async function checkDraft(request,id,wordLists,provider='local') {
   try {
     const spell = wordLists ? await spellCheck(request,controller.signal) : [];
     if (controller.signal.aborted) return {error:'Check canceled.'};
-    const result = provider==='local'
-      ? await infer(contextualRequest(request,spell),controller.signal)
-      : await remoteRequest(request,provider,controller.signal).catch(()=>({error:'Provider unavailable.'}));
+    let result;
+    if (request.mode==='proofread') {
+      // A separate protocol prevents an older helper from starting Qwen.
+      result=await infer({proofread:{...request,lists:wordLists}},controller.signal);
+    } else if (provider==='local') {
+      result=await infer(request,controller.signal);
+    } else {
+      result=await remoteRequest(request,provider,controller.signal).catch(()=>({error:'Provider unavailable.'}));
+    }
     return {...result,spell:spell || [],dictionaryUnavailable:spell===null};
   } finally {
     pending.delete(id);
@@ -173,8 +166,8 @@ browser.runtime.onMessage.addListener((message,sender) => {
   }
   if (message.type !== 'check') return;
   const request = message.request;
-  if (changing || message.provider==='none') return Promise.resolve({error:'Choose an AI provider in Settings.'});
-  if (request && Object.hasOwn(request,'cloud')) return;
+  if (request?.mode==='rewrite' && (changing || message.provider==='none')) return Promise.resolve({error:'Choose an AI provider in Settings.'});
+  if (request && (Object.hasOwn(request,'cloud') || Object.hasOwn(request,'proofread'))) return;
   if (!['proofread','rewrite'].includes(request?.mode) || typeof request.instructions!=='string' ||
       request.instructions.length>2000 || typeof request?.text !== 'string' || !request.text.trim() || request.text.length > 4000)
     return Promise.resolve({error:'Select between 1 and 4,000 characters.'});

@@ -106,7 +106,7 @@ class Review(unittest.TestCase):
           const attach = Element.prototype.attachShadow;
           Element.prototype.attachShadow=function(){return attach.call(this,{mode:'open'})};
         }""")
-        for file in ['selection','edits','panel']:
+        for file in ['selection','edits','proof','panel']:
             self.p.add_script_tag(path=str(EXT/(file+'.js')))
 
     def invoke(self):
@@ -117,6 +117,41 @@ class Review(unittest.TestCase):
     def click(self,name):
         self.p.get_by_role('button',name=name,exact=True).click(timeout=2500)
 
+    def test_local_checks_and_explicit_rewrite(self):
+        box=self.p.locator("textarea")
+        box.fill("ich habe gesten ein guten film gesehen weil ich zeit hatte")
+        self.p.keyboard.press("Control+a")
+        self.p.evaluate("""()=>{
+          window.saved={mode:'rewrite',ai:{active:'deepseek',entries:{deepseek:{}}}};
+          browser.runtime.sendMessage=async msg=>{
+            sent.push(msg);
+            return msg.request.mode==='rewrite' ? {rewrite:'Test.',why:'Test'} : {edits:[],proof:{}};
+          };
+        }""")
+        self.p.add_script_tag(path=str(EXT/'review.js'))
+        self.click("Corrected")
+        preview=self.p.locator(".body .text")
+        self.assertEqual(preview.text_content(),"Ich habe gestern einen guten Film gesehen, weil ich Zeit hatte.")
+        self.assertEqual(self.p.evaluate("sent[0].provider"),"local")
+        self.assertEqual(self.p.evaluate("sent[0].request.mode"),"proofread")
+        self.click("Grammar")
+        self.click("Capitalization")
+        self.click("Punctuation")
+        self.assertEqual(preview.text_content(),"ich habe gestern ein guten film gesehen weil ich zeit hatte")
+        self.click("Grammar")
+        self.click("Spelling")
+        self.assertEqual(preview.text_content(),"ich habe gesten einen guten film gesehen weil ich zeit hatte")
+        self.click("Punctuation")
+        self.click("Grammar")
+        self.assertEqual(preview.text_content(),"ich habe gesten ein guten film gesehen, weil ich zeit hatte.")
+        self.click("Capitalization")
+        self.click("Punctuation")
+        self.assertEqual(preview.text_content(),"Ich habe gesten ein guten Film gesehen weil ich Zeit hatte")
+        self.assertEqual(self.p.evaluate("sent.length"),1)
+        self.click("Rewrite")
+        self.assertEqual(self.p.evaluate("sent[1].provider"),"deepseek")
+        self.assertEqual(self.p.evaluate("sent[1].request.mode"),"rewrite")
+
     def test_punctuation_switch(self):
         box=self.p.locator("textarea")
         box.fill("Ich hoffe dass du kommst")
@@ -126,9 +161,9 @@ class Review(unittest.TestCase):
         self.click("Corrected")
         preview=self.p.locator(".body .text")
         self.assertEqual(preview.text_content(),"Ich hoffe, dass du kommst.")
-        self.click("Grammar")
+        self.click("Punctuation")
         self.assertEqual(preview.text_content(),"Ich hoffe dass du kommst")
-        self.click("Grammar")
+        self.click("Punctuation")
         self.assertEqual(self.p.evaluate("sent.length"),1)
         self.p.keyboard.press("Control+Enter")
         self.assertEqual(box.input_value(),"Ich hoffe, dass du kommst.")
@@ -267,7 +302,7 @@ class Review(unittest.TestCase):
             self.p.add_script_tag(path=str(EXT/'review.js'))
             self.p.get_by_role('dialog').wait_for(timeout=2000)
             if error:
-                self.assertIn('AI check incomplete',self.p.get_by_role('dialog').inner_text())
+                self.assertIn('Local rules only',self.p.get_by_role('dialog').inner_text())
             else:
                 self.click("Corrected")
                 self.assertIn('A different color.',self.p.get_by_role('dialog').inner_text())

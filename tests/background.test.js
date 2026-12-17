@@ -95,7 +95,7 @@ test('Only extension settings can update keys. Backing storage contains no key',
 test('Cloud is isolated from custom instructions and dictionary and disconnect cancels',async()=>{
   const {send,settings,read,sent,ports}=connectedFixture();
   await send(connect,settings);
-  const remote={...request,provider:'deepseek',request:{...request.request,instructions:'private notes',protected:['test-entry']}};
+  const remote={...request,provider:'deepseek',request:{...request.request,mode:'rewrite',instructions:'private notes',protected:['test-entry']}};
   const result=send(remote,sender);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(sent[0].cloud.provider,'deepseek');
@@ -108,4 +108,16 @@ test('Cloud is isolated from custom instructions and dictionary and disconnect c
   assert.match((await result).error,/canceled/);
   assert.ok((await send(remote,sender)).error);
   assert.equal(sent.length,1);
+});
+test('Proofreading cannot reach the connected provider, including helper failures',async()=>{
+  for(const provider of ['deepseek','openai','claude','gemini','none']){
+    const {send,settings,sent,ports}=connectedFixture();
+    await send(connect,settings);
+    const pending=send({...request,provider},sender);
+    assert.equal(sent[0].proofread.text,'selected');
+    assert.equal(sent[0].cloud,undefined);
+    ports[0].onDisconnect.emit();
+    assert.ok((await pending).error);
+    assert.equal(sent.length,1);
+  }
 });

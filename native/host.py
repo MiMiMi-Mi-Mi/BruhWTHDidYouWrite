@@ -148,7 +148,43 @@ def infer(binary, model, req):
     return parse(proc.stdout, req)
 
 
+def proofread(req):
+    try:
+        text = validate(req)
+        parts = req["parts"]
+        if not isinstance(parts, list) or not 1 <= len(parts) <= LIMIT:
+            raise ValueError
+        cursor = 0
+        for offset, fragment, lang in parts:
+            if lang not in ("de", "en") or offset != cursor or not string(fragment, LIMIT):
+                raise ValueError
+            cursor += len(fragment.encode("utf-16-le")) // 2
+        if "".join(part[1] for part in parts) != text:
+            raise ValueError
+        python = ROOT / "proof-env/bin/python"
+        parent = os.getpid()
+        data = {"parts": parts, "lists": req.get("lists") is not False}
+        proc = subprocess.run([python if python.exists() else sys.executable, "-I", ROOT / "proof.py"],
+                              input=json.dumps(data).encode(), stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, check=True, timeout=60,
+                              env={"PATH": "/usr/bin:/bin", "OPENBLAS_NUM_THREADS": "1",
+                                   "TOKENIZERS_PARALLELISM": "false"},
+                              preexec_fn=lambda: child_setup(parent))
+        return {"edits": [], "proof": json.loads(proc.stdout)}
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+        return {"error": "Local proofreading unavailable. Update the helper."}
+
+
 def handle(req):
+    if isinstance(req, dict) and "proofread" in req:
+        payload = req["proofread"]
+        if isinstance(payload, dict) and payload.get("mode") == "proofread":
+            return proofread(payload)
+        return {"error": "Invalid proofreading request."}
+    if isinstance(req, dict) and req.get("mode") == "proofread":
+        return {"error": "Update the Firefox extension for local proofreading."}
+    if req == {"ping": True} and (ROOT / "proof-env/bin/python").is_file():
+        return {"ok": True, "model": "Local proofreading installed", "rewrite": (ROOT / "paths.json").exists()}
     if isinstance(req, dict) and "cloud" in req:
         # Isolated Python (-I) excludes the trusted per-user install directory.
         sys.path.insert(0, str(ROOT))
@@ -163,7 +199,7 @@ def handle(req):
         if not (model.is_file() and binary.is_file() and os.access(binary, os.X_OK)):
             raise ValueError
     except (OSError, KeyError, TypeError, ValueError):
-        return {"error": "Model or llama-completion unavailable. Reinstall the BruhWTHDidYouWrite helper."}
+        return {"error": "For local Rewrite, install Qwen with setup.py --with-rewrite or choose a Rewrite provider."}
     if req == {"ping": True}:
         return {"ok": True, "model": model.name}
     try:

@@ -65,7 +65,9 @@ class HostTest(unittest.TestCase):
 
     def test_roundtrip(self):
         self.assertEqual(self.send({"ping": True}), dict(ok=True, model="local.gguf"))
-        self.assertEqual(self.send(REQUEST)["edits"][0]["after"], "don't")
+        proof = self.send({"proofread":dict(REQUEST,parts=[[0,REQUEST["text"],"en"]])})["proof"]
+        self.assertIn("GECToR EN",proof["missing"])
+        self.assertIn("error", self.send({"proofread":dict(REQUEST,parts=[[1,"bad","de"]])}))
         rewrite = self.send(dict(REQUEST, mode="rewrite", device="gpu"))
         self.assertEqual(rewrite["rewrite"], "I don't use BruhWTHDidYouWrite.")
         self.install("--uninstall")

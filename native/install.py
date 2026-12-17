@@ -63,6 +63,7 @@ def get_model():
 
 
 def register():
+    put(BASE / "proof.py", Path(__file__).with_name("proof.py").read_bytes())
     put(BASE / "cloud.py", Path(__file__).with_name("cloud.py").read_bytes())
     reg = {"name": HOST, "description": "BruhWTHDidYouWrite writing assistant", "path": str(BASE / "host.py"),
            "type": "stdio", "allowed_extensions": ["bruhwthdidyouwrite@local.invalid"]}
@@ -85,9 +86,9 @@ def main():
     if MANIFEST.exists() and json.loads(MANIFEST.read_text()).get("path") != str(BASE / "host.py"):
         raise SystemExit("A different native registration already exists.")
     if args.uninstall:
-        for path in (MANIFEST, BASE / "host.py", BASE / "cloud.py", BASE / "paths.json"):
+        for path in (MANIFEST, BASE / "proof.py", BASE / "host.py", BASE / "cloud.py", BASE / "paths.json"):
             path.unlink(missing_ok=True)
-        print(f"Registration removed. Kept any models in {BASE}.")
+        print("Helper registration removed.")
         return
     if args.cloud_only:
         register()

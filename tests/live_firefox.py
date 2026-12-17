@@ -10,6 +10,10 @@ if os.environ.get('BRUHWTH_TEST_LANGUAGE')=='en':
     draft="The ferry leaves the port meanwhile hes already waiting at the gate."
     expected="The ferry leaves the port. Meanwhile, he's already waiting at the gate."
 
+if os.environ.get('BRUHWTH_TEST_LANGUAGE')=='mixed':
+    draft="Meine Schwester sind sehr mude. Please check the logs. Ich habe den Bug gefixt. She have two cats."
+    expected="Meine Schwester ist sehr müde. Please check the logs. Ich habe den Bug gefixt. She has two cats."
+
 class Fixture(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)

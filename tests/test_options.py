@@ -66,6 +66,8 @@ class Settings(unittest.TestCase):
         self.assertIn('failed',self.p.locator('#feedback').inner_text())
 
     def test_last_check_stays_enabled(self):
+        self.p.locator('#punctuation').uncheck()
+        self.p.locator('#capitalization').uncheck()
         self.p.locator('#grammar').uncheck()
         self.p.locator('#spelling').click()
         self.assertTrue(self.p.locator('#spelling').is_checked())

@@ -1,47 +1,36 @@
 # BruhWTHDidYouWrite
 
-Proofread English and German text in Firefox on Linux. Select a passage and press **Ctrl+Shift+Space** to check spelling, grammar and punctuation or rewrite it. Review the changes, then press **Ctrl+Enter** to apply.
+Select German or English text in Firefox, press **Ctrl+Shift+Space**, review the changes and press **Ctrl+Enter** to apply. The shortcut is customizable. Suggestions are experimental and can be wrong.
 
-**[Download 1.1.2 for Linux](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/download/v1.1.2-experimental/BruhWTHDidYouWrite-1.1.2-Linux-signed.zip)** · [Signed XPI only](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/download/v1.1.2-experimental/BruhWTHDidYouWrite-1.1.2.xpi)
+**[Install signed 1.1.2 for Linux](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/tag/v1.1.2-experimental)** · [1.1.2 instructions](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/blob/v1.1.2-experimental/README.md)
 
-Mozilla has signed the Firefox extension. Install it once and it stays installed after restarts. The Linux bundle includes the signed extension and the required helper.
+> **1.2.0 is unsigned development code.** The signed 1.1.2 release still uses the selected provider for ordinary checks. Choose Local AI in 1.1.2 to keep proofreading offline.
 
-> [!WARNING]
-> BruhWTHDidYouWrite is experimental. Check suggestions before applying them.
+## New in 1.2.0
 
-## Install on Linux
+- Proofreading stays on your computer, even with DeepSeek connected. Only choosing cloud **Rewrite** sends selected text to the provider. [Privacy](PRIVACY.md)
+- German and English models switch by sentence. Local dictionaries and rules handle typos, grammar and mixed phrases like “den Bug gefixt”.
+- Toggle **Spelling**, **Grammar**, **Capitalization** and **Punctuation** independently. The preview updates without making another request.
 
-You’ll need **Firefox 140+**, **Python 3.12+** and **x86-64 Linux**. Sandboxed browsers may need extra configuration.
+## Install or update 1.2.0
 
-### 1. Download and extract
+Use Firefox 140+ on x86-64 Linux, Python 3.12–3.14 with venv and about 2 GB free. Extract the matching source or Linux bundle. Run one command in the folder containing setup.py as your regular user.
 
-Extract the Linux bundle above. Open a terminal in the folder containing `setup.py`.
+| Setup | Command |
+| --- | --- |
+| Local proofreading with both CPU models | `python3 -I setup.py` |
+| Update the helper and models, keep existing Qwen | `python3 -I setup.py --update` |
+| Also install Qwen for offline Rewrite (3 GB extra) | `python3 -I setup.py --with-rewrite` |
+| Skip model downloads, use local rules and optional cloud Rewrite | `python3 -I setup.py --cloud-only` |
 
-**Moving from an earlier version?** Firefox treats 1.1.2 as a separate add-on. In the old copy, choose **Writing → Back up** and keep the file private. Disconnect saved providers and disable the old copy to avoid shortcut conflicts. After installation, use **Writing → Restore**, check the shortcut and reconnect your providers.
+For extra spelling coverage install Hunspell 1.7 and the de_DE and en_US dictionaries. Cloud Rewrite requires secret-tool and an unlocked Linux keyring. Choose **AI Provider → Connect** in settings. API charges may apply.
 
-### 2. Install the helper
+**Updating from 1.1.2?** Use **Writing → Back up** first. Keep the extension installed. Once the signed 1.2.0 XPI is available, use **Ctrl+Shift+A → Extensions → gear → Install Add-on From File…** and select it. Check the version and your shortcut. For older IDs [migrate to 1.1.2 first](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/tag/v1.1.2-experimental).
 
-Both modes need the new helper, even if an earlier version worked. Run **one** command as your regular user.
+**Testing before signing?** Run `python3 package.py` and load the unsigned ZIP temporarily via about:debugging in a separate Firefox profile. The helper is shared by profiles. Update the helper and extension together.
 
-| Choose | Command | What to expect |
-| --- | --- | --- |
-| Local AI (default) | `python3 -I setup.py` | Downloads the model and CPU runtime. Allow 3 GB free. Text stays on your computer. |
-| Cloud AI | `python3 -I setup.py --cloud-only` | Skips the model download. Earlier model files stay in their original folder. |
+## Uninstall
 
-### 3. Install in Firefox
-
-1. Press **Ctrl+Shift+A** and select **Extensions**.
-2. Open the gear menu and choose **Install Add-on From File…**.
-3. Select `BruhWTHDidYouWrite-1.1.2.xpi` from the extracted folder and confirm. Leave the XPI intact.
-
-### 4. Check your first selection
-
-**Local AI** is ready after setup. Try the shortcut in a text box on a web page. Use **Copy** if the editor blocks **Apply**.
-
-**Cloud AI** requires an unlocked Linux Secret Service keyring and `secret-tool` (`libsecret` on Arch or `libsecret-tools` on Debian). Open the extension’s settings, select **AI Provider**, pick DeepSeek, OpenAI, Claude or Gemini, enter your API key and click **Connect**. Allow Firefox’s permission request if prompted.
-
-Cloud checks send your selection to the provider and may cost money. **Disconnect** deletes the saved key from your keyring. [Privacy details](PRIVACY.md) · [Advanced setup and removal](native/README.md)
-
-## Build from source
-
-Run `python3 package.py` in the project folder to create `BruhWTHDidYouWrite-unsigned.zip`. Packaging uses the Python standard library and the included word lists.
+1. Back up your settings if wanted. Under **AI Provider**, select each connected service and **Disconnect** before removing the extension. This deletes stored keys for that profile.
+2. Open **Ctrl+Shift+A → Extensions → … → Remove**.
+3. When no other profile needs the helper, run `python3 -I setup.py --uninstall` from the 1.2.0 folder. Append `--remove-models` to also delete the bundled models and runtimes. With 1.1.2 use `python3 -I native/install.py --uninstall` instead. [Details](native/README.md#removal)

@@ -33,10 +33,12 @@
     setTimeout(()=>close(false),2300);
     return;
   }
-  const prefs = await browser.storage.local.get({spelling:true,grammar:true,wordLists:true,mode:'proofread',
+  const prefs = await browser.storage.local.get({spelling:true,grammar:true,capitalization:true,punctuation:true,wordLists:true,mode:'proofread',
     ai:{active:'local',entries:{}},view:'changes',language:'auto',explain:'auto',style:'Natural',instructions:'',device:'cpu',dictionary:[]});
   if (!alive) return;
   prefs.provider=prefs.ai.active;
+  // A remembered cloud choice must never upload a new selection on the shortcut.
+  if (prefs.provider!=='local') prefs.mode='proofread';
   const {text,rect} = selection;
   const state = {text,prefs,edits:[],corrected:text,error:'',notice:'',loading:false};
   const cache = new Map();
@@ -55,13 +57,13 @@
     for (const edit of state.edits) {
       if (edit.secondary) {
         const parent=state.edits.find(other=>other.id===edit.secondary);
-        edit.enabled = prefs.spelling && !prefs.grammar && !edit.rejected && !parent?.rejected;
-        edit.hidden = !prefs.spelling || prefs.grammar;
+        edit.enabled = prefs[edit.kind] && !prefs[parent.kind] && !edit.rejected && !parent?.rejected;
+        edit.hidden = !prefs[edit.kind] || prefs[parent.kind];
         continue;
       }
       if (edit.unpatched!==undefined) {
         edit.patched ??= edit.after;
-        edit.after=prefs.spelling?edit.patched:edit.unpatched;
+        edit.after=prefs[edit.depends || 'spelling']?edit.patched:edit.unpatched;
       }
       edit.hidden = edit.kind!=='rewrite' && !prefs[edit.kind==='dictionary'?'spelling':edit.kind];
       edit.enabled = !edit.hidden && !edit.rejected;
@@ -114,7 +116,8 @@
     const snapshot = {...prefs};
     const {mode,language,explain,style,instructions,device} = snapshot;
     try {
-      const result = await browser.runtime.sendMessage({type:'check',provider:snapshot.provider,wordLists:snapshot.wordLists,request:{text,mode,language,explain,style,
+      const parts=mode==='proofread'?BruhProof.split(text,language):undefined;
+      const result = await browser.runtime.sendMessage({type:'check',provider:parts?'local':snapshot.provider,wordLists:snapshot.wordLists,request:{text,mode,language,explain,style,parts,
         instructions: instructions + ' Read the whole draft before editing. Use context across sentences and paragraphs to resolve references and intended meaning. Preserve the writer’s tone and every paragraph break.' + (mode==='proofread'
           ? ' Check each sentence for run-ons, missing or misplaced commas, periods and hyphens, missing sentence boundaries, capitalization and apostrophes. Keep edits short and within one line. Preserve slang and shortcut names.'
           : ' Keep every line break and blank line in its original position.' + ({
@@ -124,25 +127,27 @@
         device,protected:BruhEdits.protectedWords(text,snapshot.dictionary)}});
       if (!alive) return;
       const spell = result?.spell || [];
-      let message = result?.dictionaryUnavailable ? 'Word lists unavailable. Using AI and local rules.' : '';
+      let message = result?.dictionaryUnavailable ? 'Local word lists unavailable.' : '';
+      if (result?.proof?.missing?.length)
+        message+=' Local checks unavailable: '+result.proof.missing.join(', ')+'.';
       let edits;
       try {
         if (result?.error) throw new Error(result.error);
-        edits=BruhEdits.parse(text,result,snapshot,spell);
+        edits=parts && !result.edits?.length ? BruhProof.parse(text,result,snapshot,spell,parts)
+          : BruhEdits.parse(text,result,snapshot,spell);
       } catch (problem) {
         if (mode!=='proofread') throw problem;
-        edits=BruhEdits.parse(text,{edits:[]},snapshot,spell);
-        if (!edits.length) throw problem;
-        message=(snapshot.provider!=='local' && result?.error ? result.error+' ' : '')+
-          'AI check incomplete. Showing local spelling and rules only.';
+        edits=BruhProof.parse(text,{},snapshot,spell,parts);
+        message='Local rules only. Update the helper for model suggestions.';
       }
       // Preserve a standalone spelling option when a wider grammar
       // suggestion is disabled. Only one version is active at a time.
       let id=edits.length;
-      edits=edits.flatMap(edit=>edit.kind==='grammar' && edit.parts
+      edits=edits.flatMap(edit=>edit.parts
         ? [edit,...edit.parts.map(part=>({...part,id:++id,secondary:edit.id}))]
         : [edit]);
-      checks.set(requested,{spell,message});
+      // Invalidated word-list candidates (including protected terms) are not missed edits.
+      checks.set(requested,{spell:result?.proof ? [] : spell,message});
       cache.set(requested,edits);
       if (requested===current) state.edits=cache.get(current);
     } catch (e) {
@@ -177,7 +182,7 @@
       check();
     },
     set(change){
-      if ((change.spelling ?? prefs.spelling) === false && (change.grammar ?? prefs.grammar) === false) {
+      if (!['spelling','grammar','capitalization','punctuation'].some(k=>change[k] ?? prefs[k])) {
         state.notice='Keep at least one proofreading check enabled.';
         draw();
         return;
