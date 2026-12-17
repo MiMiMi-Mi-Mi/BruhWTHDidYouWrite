@@ -62,12 +62,14 @@ def get_model():
     return path
 
 
-def register():
+def register(profile=None):
     put(BASE / "proof.py", Path(__file__).with_name("proof.py").read_bytes())
     put(BASE / "cloud.py", Path(__file__).with_name("cloud.py").read_bytes())
     reg = {"name": HOST, "description": "BruhWTHDidYouWrite writing assistant", "path": str(BASE / "host.py"),
            "type": "stdio", "allowed_extensions": ["bruhwthdidyouwrite@local.invalid"]}
     put(BASE / "host.py", Path(__file__).with_name("host.py").read_bytes(), 0o700)
+    if profile:
+        put(BASE / "profile.json", json.dumps(profile).encode())
     put(MANIFEST, json.dumps(reg, indent=2).encode())
 
 
@@ -79,20 +81,21 @@ def main():
     choices.add_argument("--download-model", action="store_true", help="Fetch and verify Qwen3 4B")
     choices.add_argument("--uninstall", action="store_true", help="Keep model and Firefox preferences")
     parser.add_argument("--binary", default="llama-completion")
+    parser.add_argument("--profile", choices=["light", "proof", "full", "rewrite"])
     args = parser.parse_args()
     if sys.platform != "linux" or sys.version_info < (3, 11) or os.getuid() == 0:
         raise SystemExit("Run as your regular Linux user with Python 3.11+.")
     os.umask(0o077)
-    if MANIFEST.exists() and json.loads(MANIFEST.read_text()).get("path") != str(BASE / "host.py"):
+    if MANIFEST.exists() and os.path.normpath(json.loads(MANIFEST.read_text()).get("path", "")) != os.path.normpath(BASE / "host.py"):
         raise SystemExit("A different native registration already exists.")
     if args.uninstall:
-        for path in (MANIFEST, BASE / "proof.py", BASE / "host.py", BASE / "cloud.py", BASE / "paths.json"):
+        for path in (MANIFEST, BASE / "profile.json", BASE / "proof.py", BASE / "host.py", BASE / "cloud.py", BASE / "paths.json"):
             path.unlink(missing_ok=True)
         print("Helper registration removed.")
         return
     if args.cloud_only:
-        register()
-        print("Helper registered. Local model files, if present, remain unchanged.")
+        register(args.profile)
+        print("Helper registered.")
         if not Path("/usr/bin/secret-tool").is_file():
             print("Install secret-tool (libsecret) and enable a Secret Service keyring before connecting.")
         return
@@ -112,7 +115,12 @@ def main():
         if f.read(4) != b"GGUF":
             raise SystemExit("Expected a GGUF model.")
     put(BASE / "paths.json", json.dumps(dict(model=str(model), binary=str(binary))).encode())
-    register()
+    profile = args.profile
+    # Advanced installs with a custom GGUF should activate local Rewrite too.
+    if not profile and (BASE / "profile.json").is_file():
+        old = json.loads((BASE / "profile.json").read_text())
+        profile = "full" if old in ("proof", "full") else "rewrite"
+    register(profile)
     print(f"Registered {HOST} for Firefox. Model: {model.name}")
 
 

@@ -148,7 +148,7 @@ def infer(binary, model, req):
     return parse(proc.stdout, req)
 
 
-def proofread(req):
+def proofread(req, use_models):
     try:
         text = validate(req)
         parts = req["parts"]
@@ -163,8 +163,8 @@ def proofread(req):
             raise ValueError
         python = ROOT / "proof-env/bin/python"
         parent = os.getpid()
-        data = {"parts": parts, "lists": req.get("lists") is not False}
-        proc = subprocess.run([python if python.exists() else sys.executable, "-I", ROOT / "proof.py"],
+        data = {"parts": parts, "models": use_models, "lists": req.get("lists") is not False}
+        proc = subprocess.run([python if use_models and python.exists() else sys.executable, "-I", ROOT / "proof.py"],
                               input=json.dumps(data).encode(), stdout=subprocess.PIPE,
                               stderr=subprocess.DEVNULL, check=True, timeout=60,
                               env={"PATH": "/usr/bin:/bin", "OPENBLAS_NUM_THREADS": "1",
@@ -176,14 +176,31 @@ def proofread(req):
 
 
 def handle(req):
+    # The model cache can survive a switch. Only the active profile controls inference.
+    try:
+        profile = json.loads((ROOT / "profile.json").read_text())
+        if profile not in ("light", "proof", "full", "rewrite"):
+            raise ValueError
+    except FileNotFoundError:
+        profile = None  # Older helper installs and advanced manual setups.
+    except (OSError, ValueError):
+        return {"error": "Invalid setup profile. Run setup.py and select a setup again."}
+    use_models = profile in (None, "proof", "full")
+    use_rewrite = profile in (None, "rewrite", "full")
     if isinstance(req, dict) and "proofread" in req:
         payload = req["proofread"]
         if isinstance(payload, dict) and payload.get("mode") == "proofread":
-            return proofread(payload)
+            return proofread(payload, use_models)
         return {"error": "Invalid proofreading request."}
     if isinstance(req, dict) and req.get("mode") == "proofread":
         return {"error": "Update the Firefox extension for local proofreading."}
-    if req == {"ping": True} and (ROOT / "proof-env/bin/python").is_file():
+    if req == {"ping": True} and profile:
+        label = "Proofbird DE + EN" if use_models else "Local rules"
+        if use_models and not (ROOT / "proof-env/bin/python").is_file():
+            return {"error": "Missing proofreading runtime. Run setup.py and choose Update."}
+        if not use_rewrite:
+            return {"ok": True, "model": label, "rewrite": False}
+    if req == {"ping": True} and not profile and (ROOT / "proof-env/bin/python").is_file():
         return {"ok": True, "model": "Local proofreading installed", "rewrite": (ROOT / "paths.json").exists()}
     if isinstance(req, dict) and "cloud" in req:
         # Isolated Python (-I) excludes the trusted per-user install directory.
@@ -193,6 +210,8 @@ def handle(req):
         finally:
             sys.path.pop(0)
         return cloud.handle(req["cloud"], validate, messages, parse)
+    if not use_rewrite:
+        return {"error": "Enable local Rewrite in setup.py or choose a cloud Rewrite provider."}
     try:
         config = json.loads((ROOT / "paths.json").read_text())
         model, binary = Path(config["model"]), Path(config["binary"])
@@ -201,6 +220,8 @@ def handle(req):
     except (OSError, KeyError, TypeError, ValueError):
         return {"error": "For local Rewrite, install Qwen with setup.py --with-rewrite or choose a Rewrite provider."}
     if req == {"ping": True}:
+        if profile:
+            return {"ok": True, "model": label + " + local Rewrite", "rewrite": True}
         return {"ok": True, "model": model.name}
     try:
         validate(req)

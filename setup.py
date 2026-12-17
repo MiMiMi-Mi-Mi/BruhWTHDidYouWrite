@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Install the verified Linux x64 CPU runtime and model for this user only."""
+"""Manage the per-user Linux helper and its optional offline models."""
+import argparse
 import hashlib
 import json
 import shutil
@@ -81,42 +82,176 @@ def install_proof():
             print(f"Optional Hunspell dictionary {name} missing. Built-in word lists remain available.")
 
 
+PROFILES = {
+    "light": "Light       Local rules and dictionaries only (no model download)",
+    "proof": "Proofread   German + English Proofbird models (allow 2 GB)",
+    "full": "Full        Proofbird and offline Qwen Rewrite (allow 5 GB)",
+    "rewrite": "Rewrite     Local rules and offline Qwen Rewrite (allow 3 GB)",
+}
+QWEN = BASE / "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+MANIFEST = Path.home() / ".mozilla/native-messaging-hosts/bruhwthdidyouwrite.local.json"
+
+
+def current_profile():
+    if not MANIFEST.is_file():
+        return None
+    if os.path.normpath(json.loads(MANIFEST.read_text()).get("path", "")) != os.path.normpath(BASE / "host.py"):
+        raise SystemExit("Another helper owns this registration. Nothing changed.")
+    path = BASE / "profile.json"
+    if path.exists():
+        try:
+            profile = json.loads(path.read_text())
+            if profile in PROFILES:
+                return profile
+        except (ValueError, TypeError):
+            pass
+        print("Profile damaged. Select a setup to repair it.")
+        return None
+    # Infer the active components of a pre-menu installation.
+    proof = (BASE / "proof-env/bin/python").is_file()
+    rewrite = (BASE / "paths.json").is_file()
+    return ("full" if rewrite else "proof") if proof else ("rewrite" if rewrite else "light")
+
+
+def native(*args):
+    subprocess.run([sys.executable, "-I", SOURCE / "install.py", *args], check=True)
+
+
+def install(profile):
+    BASE.mkdir(parents=True, exist_ok=True)
+    if profile in ("proof", "full"):
+        if not (3, 12) <= sys.version_info[:2] <= (3, 14):
+            raise SystemExit("Use Python 3.12–3.14 for the proofreading models.")
+        install_proof()
+    if profile in ("rewrite", "full"):
+        config = BASE / "paths.json"
+        if config.is_file():
+            paths = json.loads(config.read_text())
+            if paths.get("model") != str(QWEN) or paths.get("binary") != str(ENGINE / "llama-completion"):
+                # Never replace or execute a user-configured external engine on update.
+                if not all(Path(paths.get(k, "")).is_file() for k in ("binary", "model")):
+                    raise SystemExit("Custom Rewrite files missing. Repair the custom setup first.")
+                native("--cloud-only", "--profile", profile)
+                print("Keeping your custom local Rewrite engine.")
+                return
+        install_engine()
+        native("--binary", ENGINE / "llama-completion", "--download-model", "--profile", profile)
+    else:
+        native("--cloud-only", "--profile", profile)
+
+
+def prune(profile):
+    """Delete only the inactive managed components, never paths from a user's config."""
+    if profile not in ("proof", "full"):
+        env = BASE / "proof-env"
+        if env.is_dir():
+            shutil.rmtree(env)
+        for lang, spec in json.loads((SOURCE / "models.json").read_text()).items():
+            for name in spec["files"]:
+                (BASE / "models" / lang / name).unlink(missing_ok=True)
+    if profile not in ("rewrite", "full"):
+        if ENGINE.is_dir():
+            shutil.rmtree(ENGINE)
+        QWEN.unlink(missing_ok=True)
+
+
+def menu(current):
+    print("\nBruhWTHDidYouWrite 1.2.0  ·  Linux setup")
+    print("Current setup:", current or "not configured")
+    print("All setups proofread locally. Cloud Rewrite is optional in every setup.")
+    print("Switching keeps downloads for reuse. Firefox settings and API keys stay separate.\n")
+    for number, (key, label) in enumerate(PROFILES.items(), 1):
+        print(f"  {number}  {label}" + ("  [active]" if current == key else ""))
+    print("\n  5  Update or repair the current setup from this folder")
+    print("  6  Remove inactive model downloads and runtimes")
+    print("  7  Uninstall the Linux helper")
+    print("  0  Exit\n")
+    while True:
+        choice = input("Choose [0-7]: ").strip()
+        if choice in ("", "0"):
+            return None, False
+        if choice in ("1", "2", "3", "4"):
+            return list(PROFILES)[int(choice)-1], False
+        if choice == "5" and current:
+            return current, False
+        if choice == "6":
+            if not current and MANIFEST.exists():
+                print("Choose a setup first.")
+                continue
+            items = []
+            if current not in ("proof", "full"):
+                items.append("Proofbird and its Python environment")
+            if current not in ("rewrite", "full"):
+                items.append("Qwen and llama.cpp")
+            if not items:
+                print("All model components are active.")
+                continue
+            if input("Delete " + ", ".join(items) + " if present? [y/N] ").lower() == "y":
+                return "prune", False
+            return None, False
+        if choice == "7":
+            print("This affects all Firefox profiles for this Linux user.")
+            print("Disconnect API keys in each profile first. Remove the extension in Firefox separately.")
+            print("  1  Uninstall helper and keep downloads\n  2  Uninstall helper and delete bundled models and runtimes")
+            answer = input("Choose [1/2, Enter to cancel]: ").strip()
+            if answer in ("1", "2") and input("Confirm uninstall [y/N]: ").lower() == "y":
+                return "uninstall", answer == "2"
+            return None, False
+        print("Select an available setup first." if choice == "5" else "Choose a listed number.")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Run without options for the setup menu.")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--profile", choices=PROFILES)
+    action.add_argument("--cloud-only", dest="profile", action="store_const", const="light")
+    action.add_argument("--with-rewrite", dest="profile", action="store_const", const="full")
+    action.add_argument("--update", action="store_true", help="Refresh the active setup from this folder")
+    action.add_argument("--uninstall", action="store_true")
+    parser.add_argument("--remove-models", action="store_true", help="Delete managed models and runtimes on uninstall")
+    args = parser.parse_args()
+    if args.remove_models and not args.uninstall:
+        parser.error("--remove-models requires --uninstall")
     if sys.platform != "linux" or platform.machine() != "x86_64" or os.getuid() == 0:
         raise SystemExit("Run as a regular Linux x86-64 desktop user.")
     if sys.version_info < (3, 11) or not hasattr(tarfile, "data_filter"):
         raise SystemExit("Use Python 3.12 or newer.")
     os.umask(0o077)
-    args = sys.argv[1:]
-    if args in (["--uninstall"], ["--uninstall", "--remove-models"]):
-        subprocess.run([sys.executable, "-I", SOURCE / "install.py", "--uninstall"], check=True)
-        if "--remove-models" in args:
-            for path in (BASE / "proof-env", ENGINE):
-                if path.is_dir() and not path.is_symlink():
-                    shutil.rmtree(path)
-            for lang, spec in json.loads((SOURCE / "models.json").read_text()).items():
-                for name in spec["files"]:
-                    (BASE / "models" / lang / name).unlink(missing_ok=True)
-            (BASE / "Qwen3-4B-Instruct-2507-Q4_K_M.gguf").unlink(missing_ok=True)
-            print("Removed bundled runtimes and models.")
-        return 0
-    if args not in ([], ["--update"], ["--with-rewrite"], ["--cloud-only"]):
-        raise SystemExit("Usage: setup.py [--update | --with-rewrite | --cloud-only | --uninstall [--remove-models]]")
-    BASE.mkdir(parents=True, exist_ok=True)
-    if args != ["--cloud-only"]:
-        if not (3, 12) <= sys.version_info[:2] <= (3, 14):
-            raise SystemExit("Use Python 3.12–3.14 for the local models.")
-        install_proof()
-    if args != ["--with-rewrite"]:
-        installer = Path(__file__).resolve().parent / "native/install.py"
-        return subprocess.call([sys.executable, "-I", installer, "--cloud-only"])
-    install_engine()
-    installer = Path(__file__).resolve().parent / "native/install.py"
-    return subprocess.call([sys.executable, "-I", installer, "--binary", ENGINE / "llama-completion", "--download-model"])
+    for path in (BASE, BASE / "models", BASE / "models/de", BASE / "models/en", BASE / "proof-env", ENGINE, QWEN):
+        if path.is_symlink():
+            raise SystemExit(f"Refusing to modify a linked location: {path.name}")
+    current = current_profile()
+    choice, remove = args.profile, args.remove_models
+    if args.uninstall:
+        choice = "uninstall"
+    elif args.update:
+        if not current:
+            parser.error("No current setup. Run setup.py without options to choose one.")
+        choice = current
+    elif not choice:
+        choice, remove = menu(current)
+    if not choice:
+        print("No changes made.")
+        return
+    if choice == "uninstall":
+        native("--uninstall")
+        if remove:
+            prune(None)
+            print("Removed bundled downloads.")
+        print("Remove the add-on in Firefox under Ctrl+Shift+A if you no longer need it.")
+    elif choice == "prune":
+        prune(current)
+        print("Inactive bundled downloads removed.")
+    else:
+        install(choice)
+        print(f"Active setup: {choice}. Use the matching Firefox extension (1.2.0).")
+        print("Run this installer again to switch, update or uninstall.")
 
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, tarfile.TarError, subprocess.SubprocessError) as exc:
+    except (EOFError, KeyboardInterrupt):
+        sys.exit("\nSetup canceled.")
+    except (OSError, ValueError, tarfile.TarError, subprocess.SubprocessError) as exc:
         sys.exit(f"Setup failed: {exc}")

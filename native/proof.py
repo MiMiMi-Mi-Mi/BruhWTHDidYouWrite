@@ -196,7 +196,7 @@ def run(parts, models, use_lists=True):
     result = dict(known=[], suggestions=[], missing=[], loaded=[])
     if use_lists:
         spelling(parts, result)
-    for lang in ("de", "en"):
+    for lang in (("de", "en") if models is not None else ()):
         group = [part for part in parts if part[2] == lang and re.search(r"\w+\s+\w+", part[1])]
         if group:
             try:
@@ -211,4 +211,4 @@ def run(parts, models, use_lists=True):
 
 if __name__ == "__main__":
     data = json.load(sys.stdin)
-    print(json.dumps(run(data["parts"], ROOT / "models", data["lists"])))
+    print(json.dumps(run(data["parts"], ROOT / "models" if data["models"] else None, data["lists"])))

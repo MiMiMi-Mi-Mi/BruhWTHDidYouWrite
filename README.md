@@ -14,23 +14,27 @@ Select German or English text in Firefox, press **Ctrl+Shift+Space**, review the
 
 ## Install or update 1.2.0
 
-Use Firefox 140+ on x86-64 Linux, Python 3.12–3.14 with venv and about 2 GB free. Extract the matching source or Linux bundle. Run one command in the folder containing setup.py as your regular user.
+Use Firefox 140+ on x86-64 Linux and Python 3.12–3.14 with venv. Extract the matching 1.2.0 bundle or source. In the folder containing setup.py, run as your regular user.
 
-| Setup | Command |
-| --- | --- |
-| Local proofreading with both CPU models | `python3 -I setup.py` |
-| Update the helper and models, keep existing Qwen | `python3 -I setup.py --update` |
-| Also install Qwen for offline Rewrite (3 GB extra) | `python3 -I setup.py --with-rewrite` |
-| Skip model downloads, use local rules and optional cloud Rewrite | `python3 -I setup.py --cloud-only` |
+```sh
+python3 -I setup.py
+```
 
-For extra spelling coverage install Hunspell 1.7 and the de_DE and en_US dictionaries. Cloud Rewrite requires secret-tool and an unlocked Linux keyring. Choose **AI Provider → Connect** in settings. API charges may apply.
+| Choose | Local proofreading | Offline Rewrite | Allow |
+| --- | --- | --- | --- |
+| 1 · Light | Rules and dictionaries | — | No model downloads |
+| 2 · Proofread | Rules, dictionaries and Proofbird DE + EN | — | 2 GB |
+| 3 · Full | Same as Proofread | Qwen | 5 GB |
+| 4 · Rewrite | Rules and dictionaries | Qwen | 3 GB |
 
-**Updating from 1.1.2?** Use **Writing → Back up** first. Keep the extension installed. Once the signed 1.2.0 XPI is available, use **Ctrl+Shift+A → Extensions → gear → Install Add-on From File…** and select it. Check the version and your shortcut. For older IDs [migrate to 1.1.2 first](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/tag/v1.1.2-experimental).
+**Using DeepSeek?** Choose **2** for local proofreading. Every setup supports optional cloud Rewrite. Install secret-tool, unlock your Linux keyring and connect under **AI Provider**. API charges may apply. Hunspell 1.7 with de_DE and en_US adds spelling coverage.
 
-**Testing before signing?** Run `python3 package.py` and load the unsigned ZIP temporarily via about:debugging in a separate Firefox profile. The helper is shared by profiles. Update the helper and extension together.
+**Switch or update** by running the same command again. Choose **1–4** to switch, **5** to refresh the current setup from the extracted files or **6** to delete unused downloads. Switching keeps cached models and Firefox settings. The helper is shared by all Firefox profiles for your Linux user.
+
+**Firefox installation is separate.** Back up under **Writing → Back up**. Keep 1.1.2 installed when upgrading. Once signed, choose **Ctrl+Shift+A → Extensions → gear → Install Add-on From File…** and select the 1.2.0 XPI. Update the helper and extension together. For temporary testing, run `python3 package.py` and load the ZIP via about:debugging.
 
 ## Uninstall
 
-1. Back up your settings if wanted. Under **AI Provider**, select each connected service and **Disconnect** before removing the extension. This deletes stored keys for that profile.
-2. Open **Ctrl+Shift+A → Extensions → … → Remove**.
-3. When no other profile needs the helper, run `python3 -I setup.py --uninstall` from the 1.2.0 folder. Append `--remove-models` to also delete the bundled models and runtimes. With 1.1.2 use `python3 -I native/install.py --uninstall` instead. [Details](native/README.md#removal)
+1. Under **AI Provider**, disconnect each saved provider in each profile to remove its key.
+2. Run `python3 -I setup.py` and choose **7**. Keep the downloads or delete the bundled models and runtimes.
+3. In Firefox, open **Ctrl+Shift+A → Extensions → … → Remove**. [Removal details](native/README.md#removal)

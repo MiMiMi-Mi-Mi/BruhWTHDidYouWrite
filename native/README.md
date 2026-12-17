@@ -2,9 +2,15 @@
 
 Start with [installation and updates](../README.md#install-or-update-120). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
 
+## Installer
+
+Run `python3 -I setup.py` for the menu. Option 5 refreshes your installed components using this copy of the project. It does not fetch another release or install the Firefox add-on. If you have a custom GGUF and runtime configured, the Rewrite options reuse them in place of Qwen.
+
+For unattended installs use `--profile light`, `--profile proof`, `--profile full` or `--profile rewrite`. The older flags `--cloud-only` and `--with-rewrite` select Light and Full. Use `--update` to keep the current setup. For an older installation without a saved choice, the installer infers it from the proofing environment and local Rewrite configuration.
+
 ## Local proofreading
 
-The installer fetches [Proofbird German](https://huggingface.co/proofbird/gector-bert-de) and [Proofbird English](https://huggingface.co/proofbird/gector-bert-en) ONNX models by Patrick Andrew Hartnett. Revisions and SHA-256 digests are in models.json. The installer keeps each model's LICENSE and NOTICE beside the weights. Only local inference runs during a check. No remote scripts are loaded. The helper uses a private Python environment with hash-pinned wheels for CPU inference.
+Proofread and Full fetch [Proofbird German](https://huggingface.co/proofbird/gector-bert-de) and [Proofbird English](https://huggingface.co/proofbird/gector-bert-en) ONNX models by Patrick Andrew Hartnett. Revisions and SHA-256 digests are in models.json. The installer keeps each model's LICENSE and NOTICE beside the weights. Only local inference runs during a check. No remote scripts are loaded. The helper uses a private Python environment with hash-pinned wheels for CPU inference.
 
 The checker reads system Hunspell 1.7 dictionaries from /usr/share/hunspell (de_DE and en_US, .dic and .aff). Missing dictionaries or models leave the built-in checks available. The model suggests single-word changes. Rules handle punctuation and longer changes. Ambiguous phrases and slang can still produce mistakes.
 
@@ -60,4 +66,4 @@ python3 -B native/test_host.py
 
 Disconnect each key before removing Firefox profiles or the helper. Disconnect does not revoke a key at the provider. If you already removed the extension, delete only its saved credentials in the Linux keyring.
 
-From the extracted 1.2.0 folder, run `python3 -I setup.py --uninstall` as your normal user. This removes the Firefox registration, helper scripts and configuration. It keeps downloads. To remove the installed Proofbird weights, Python environment, bundled llama.cpp runtime and default Qwen file as well, use `python3 -I setup.py --uninstall --remove-models`. Check for custom files in ~/.local/share/bruhwthdidyouwrite/ first. Remove your downloaded archives or backups separately if desired.
+For interactive removal, run `python3 -I setup.py` and select **7**. For unattended removal, run `python3 -I setup.py --uninstall` as your normal user. This removes the Firefox registration, helper scripts and configuration. It keeps downloads. To remove the installed Proofbird weights, Python environment, bundled llama.cpp runtime and default Qwen file as well, use `python3 -I setup.py --uninstall --remove-models`. Check for custom files in ~/.local/share/bruhwthdidyouwrite/ first. Remove your downloaded archives or backups separately if desired.
