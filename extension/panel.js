@@ -33,13 +33,11 @@
   .brand{gap:7px;line-height:1.04;font-size:13px;font-weight:650;letter-spacing:-.55px;margin-right:auto}
   .icon{color:var(--muted);padding:6px}
   .line{height:15px;width:1px;background:var(--edge);margin:0 2px}
-  .pillset{padding:2px 16px 13px;flex-wrap:wrap;justify-content:flex-start}
-  .pill .badge{font-size:10px;line-height:16px;min-width:16px;padding:0 3px}
-  .pill[aria-pressed=false] .badge{background:#ffffff0b;color:inherit}
-  .pill{border:1px solid #3c3e41;border-radius:99px;color:#c4c6ca;font-size:12px;padding:7px 11px;gap:6px}
-  .pill[aria-pressed=true]{color:var(--a);background:#83ebc715;border-color:#83ebc73b}
-  .pill[aria-pressed=true]:hover{background:#83ebc723}
-  .pill.wand{margin-left:auto}
+  .pillset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin:1px 16px 12px;
+    background:#151617;border:1px solid #323537;border-radius:13px}
+  .pillset .pill{height:34px;border-radius:9px;font-size:13px;font-weight:600;gap:7px;color:var(--muted)}
+  .pillset .pill[aria-pressed=true]{color:var(--a);background:#263933;box-shadow:inset 0 0 0 1px #83ebc729}
+  .style{justify-content:space-between;margin:0 18px 10px;color:var(--muted);font-size:12px}
   .tablist{padding:0 19px;gap:22px;border-bottom:1px solid var(--edge);flex-wrap:wrap}
   .tab{position:relative;padding:6px 0 11px;color:var(--muted);border-radius:0;font-size:13px;font-weight:550}
   .tab[aria-pressed=true]{color:#fff}
@@ -81,7 +79,7 @@
   .apply{color:#102d25;background:var(--a);padding:10px 14px;gap:12px;font-weight:650}
   .apply:enabled:hover{color:#0a211b;background:#a5f4d9}
   kbd{font:500 11px/1 system-ui,sans-serif;opacity:.78}
-  @media(max-width:390px){.pill.wand{margin-left:0}.tablist{gap:13px}kbd,.line{display:none}.pill{padding:6px 7px}.pillset{padding-inline:13px}}
+  @media(max-width:390px){.tablist{gap:13px}kbd,.line{display:none}.pill{padding:6px 7px}.pillset{margin-inline:12px}}
   `;
   const paths = {
     settings:"M10 2h4l.7 2.8 2 .9 2.5-1.3 2.2 3.8-2 2 .1 2.6 2 2-2.2 3.8-2.6-1.1-2 .9L14 22h-4l-.7-3.1-2-.9-2.6 1.1-2.2-3.8 2-2v-2.6l-2-2 2.2-3.8 2.6 1.3 2-.9z M15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0",
@@ -184,18 +182,19 @@
       provider.style.maxWidth='100px';
       if (rewrite) header.insertBefore(provider,header.children[1]);
       else header.insertBefore(el('span','tag','Local'),header.children[1]);
-      function pill(key) {
-        const on = !rewrite && p[key];
-        const count=edits.filter(e=>!e.rejected &&
-          (e.kind===key || (key==="spelling" && e.kind==="dictionary"))).length;
-        const change=()=>cb.set({mode:"proofread",[key]:!on});
-        const button=btn(cap(key),"pill",change,icon(on?"check":"plus",14),cap(key));
-        if (!rewrite && !loading) button.append(el("span","badge",String(count)));
-        return press(button,on);
+      function modeButton(label,mode,symbol) {
+        const selected=p.mode===mode;
+        const button=btn(label,"pill",()=>{if (!selected) cb.set({mode});},icon(symbol,16),label);
+        if (mode==="rewrite" && !selected && p.provider && !["none","local"].includes(p.provider))
+          button.title="Send this selection to "+names[p.provider]+" for Rewrite";
+        return press(button,selected);
       }
-      const modes = el("div","pillset",pill("spelling"),pill("grammar"),pill("capitalization"),pill("punctuation"),
-        press(btn("Rewrite","pill wand",()=>cb.set({mode:rewrite?"proofread":"rewrite"}),icon("wand",15),"Rewrite"),rewrite));
-      if (rewrite) modes.append(select("Rewrite style",Object.fromEntries(styles.map(s=>[s,s])),p.style,style=>cb.set({style})));
+      const modes=el("div","pillset",modeButton("Proofread","proofread","check"),
+        modeButton("Rewrite","rewrite","wand"));
+      modes.setAttribute("role","group");
+      modes.setAttribute("aria-label","Writing mode");
+      const styleRow=rewrite ? [el("label","row style","Rewrite style",
+        select("Rewrite style",Object.fromEntries(styles.map(s=>[s,s])),p.style,style=>cb.set({style})))] : [];
       const tabs = el("div","tablist");
       for (const view of ["changes","corrected","learn"]) {
         const tab = press(btn(cap(view),"tab",()=>cb.set({view}),cap(view)),p.view===view);
@@ -219,6 +218,12 @@
         box.append(top);
         box.dataset.edit = String(edit.id);
         if (edit.before === edit.after) box.append(el("div","row example",el("strong","flag",edit.before)));
+        else if (!edit.before && /^[.,!?]$/u.test(edit.after)) {
+          const left=text.slice(0,edit.start).match(/\S+$/u)?.[0] || "";
+          const right=text.slice(edit.end).match(/^ +\S+/u)?.[0] || "";
+          box.append(el("div","row example",el("span","",left+right),icon("arrow",14),
+            el("span","",left+edit.after+right)));
+        }
         else if (edit.before.length + edit.after.length < 150) {
           box.append(el("div","row example",el("span","",word(edit.before)),icon("arrow",14),el("span","",word(edit.after))));
         }
@@ -313,7 +318,7 @@
       const status = el("div","notice",notice || "");
       status.setAttribute("role","status");
       status.hidden = !notice;
-      panel.replaceChildren(header,modes,tabs,body,status,footer);
+      panel.replaceChildren(header,modes,...styleRow,tabs,body,status,footer);
       if (scroll) body.scrollTop = scroll;
       if (focus) {
         const scope = focusCard ? Array.from(panel.querySelectorAll(".card")).find(n => n.dataset.edit===focusCard) : panel;

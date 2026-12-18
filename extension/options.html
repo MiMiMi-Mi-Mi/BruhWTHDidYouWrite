@@ -35,12 +35,7 @@
         <div class="row"><label for="mode">Mode<small>Cloud Rewrite always needs a click in the popup.</small></label>
           <select id="mode" data-setting><option value="proofread">Proofread</option><option value="rewrite">Rewrite</option></select>
         </div>
-        <div id="checks">
-          <label class="row"><span>Spelling<small>Fix typos and apply dictionary spellings.</small></span><input type="checkbox" id="spelling" data-setting role="switch"></label>
-          <label class="row"><span>Grammar<small>Check agreement, word forms and contractions.</small></span><input type="checkbox" id="grammar" data-setting role="switch"></label>
-          <label class="row"><span>Capitalization<small>Check sentence openings and German nouns.</small></span><input type="checkbox" id="capitalization" data-setting role="switch"></label>
-          <label class="row"><span>Punctuation<small>Check periods, commas, hyphens and spacing.</small></span><input type="checkbox" id="punctuation" data-setting role="switch"></label>
-        </div>
+        <div id="checks" class="row"><span>Proofread<small>Checks spelling, grammar, capitalization and punctuation together. Reject individual suggestions in the preview.</small></span></div>
         <div class="row" id="tone" hidden><label for="style">Rewrite style<small>Choose the tone of the new text.</small></label>
           <select id="style" data-setting><option>Natural</option><option>Professional</option><option>Casual</option><option>Concise</option><option>Formal</option></select>
         </div>

@@ -33,7 +33,7 @@
     setTimeout(()=>close(false),2300);
     return;
   }
-  const prefs = await browser.storage.local.get({spelling:true,grammar:true,capitalization:true,punctuation:true,wordLists:true,mode:'proofread',
+  const prefs = await browser.storage.local.get({wordLists:true,mode:'proofread',
     ai:{active:'local',entries:{}},view:'changes',language:'auto',explain:'auto',style:'Natural',instructions:'',device:'cpu',dictionary:[]});
   if (!alive) return;
   prefs.provider=prefs.ai.active;
@@ -54,20 +54,7 @@
   }
   function draw() {
     if (!alive) return;
-    for (const edit of state.edits) {
-      if (edit.secondary) {
-        const parent=state.edits.find(other=>other.id===edit.secondary);
-        edit.enabled = prefs[edit.kind] && !prefs[parent.kind] && !edit.rejected && !parent?.rejected;
-        edit.hidden = !prefs[edit.kind] || prefs[parent.kind];
-        continue;
-      }
-      if (edit.unpatched!==undefined) {
-        edit.patched ??= edit.after;
-        edit.after=prefs[edit.depends || 'spelling']?edit.patched:edit.unpatched;
-      }
-      edit.hidden = edit.kind!=='rewrite' && !prefs[edit.kind==='dictionary'?'spelling':edit.kind];
-      edit.enabled = !edit.hidden && !edit.rejected;
-    }
+    for (const edit of state.edits) edit.enabled=!edit.rejected;
     state.corrected = BruhEdits.compose(text,state.edits);
     const originalLines=text.split('\n'), revisedLines=state.corrected.split('\n');
     const changedLayout=originalLines.length!==revisedLines.length ||
@@ -79,7 +66,7 @@
       return;
     }
     const audit=checks.get(current);
-    const missed = audit && prefs.spelling && prefs.mode==='proofread'
+    const missed = audit && prefs.mode==='proofread'
       ? BruhEdits.validate(text,state.corrected,state.edits,audit.spell) : 0;
     const warning = missed ? 'Review '+missed+' possible remaining spelling '+(missed===1?'issue.':'issues.') : '';
     const info = [!state.canApply && 'Copy only · '+selection.reason, audit?.message,warning,state.notice].filter(Boolean);
@@ -128,8 +115,12 @@
       if (!alive) return;
       const spell = result?.spell || [];
       let message = result?.dictionaryUnavailable ? 'Local word lists unavailable.' : '';
-      if (result?.proof?.missing?.length)
-        message+=' Local checks unavailable: '+result.proof.missing.join(', ')+'.';
+      // Hunspell is optional. Only flag unavailable models or a lost fallback.
+      const missing=result?.proof?.missing || [];
+      const models=missing.filter(name=>name.startsWith('GECToR'));
+      if (models.length) message+=' '+models.join(', ')+' unavailable. Run setup.py to repair the models.';
+      if (result?.dictionaryUnavailable && missing.some(name=>name==='en_US'||name==='de_DE'))
+        message='Spelling dictionaries unavailable. Check your installation. '+message;
       let edits;
       try {
         if (result?.error) throw new Error(result.error);
@@ -140,12 +131,6 @@
         edits=BruhProof.parse(text,{},snapshot,spell,parts);
         message='Local rules only. Update the helper for model suggestions.';
       }
-      // Preserve a standalone spelling option when a wider grammar
-      // suggestion is disabled. Only one version is active at a time.
-      let id=edits.length;
-      edits=edits.flatMap(edit=>edit.parts
-        ? [edit,...edit.parts.map(part=>({...part,id:++id,secondary:edit.id}))]
-        : [edit]);
       // Invalidated word-list candidates (including protected terms) are not missed edits.
       checks.set(requested,{spell:result?.proof ? [] : spell,message});
       cache.set(requested,edits);
@@ -182,11 +167,6 @@
       check();
     },
     set(change){
-      if (!['spelling','grammar','capitalization','punctuation'].some(k=>change[k] ?? prefs[k])) {
-        state.notice='Keep at least one proofreading check enabled.';
-        draw();
-        return;
-      }
       state.notice='';
       save(change);
       if (key()!==current) check();

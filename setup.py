@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Manage the per-user Linux helper and its optional offline models."""
 import argparse
+import ctypes
 import hashlib
 import json
 import shutil
@@ -77,9 +78,21 @@ def install_proof():
     subprocess.run([python, "-I", "-m", "pip", "--isolated", "install", "--only-binary=:all:",
                     "--no-deps", "--require-hashes", "-r", SOURCE / "inference.txt"], check=True)
     subprocess.run([python, "-I", "-c", "import onnxruntime, tokenizers"], check=True)
+
+
+def show_dictionary_status():
+    try:
+        ctypes.CDLL("libhunspell-1.7.so.0")
+    except OSError:
+        print("Using built-in lists. Install Hunspell 1.7 for additional dictionary checks.")
+        return
     for name in ("de_DE", "en_US"):
-        if not Path(f"/usr/share/hunspell/{name}.dic").is_file():
-            print(f"Optional Hunspell dictionary {name} missing. Built-in word lists remain available.")
+        for folder in (Path("/usr/share/hunspell"), BASE / "dictionaries"):
+            if all((folder / (name + suffix)).is_file() for suffix in (".aff", ".dic")):
+                print(f"{name} dictionary available.")
+                break
+        else:
+            print(f"Using built-in lists for {name}. The Linux bundle includes additional dictionaries.")
 
 
 PROFILES = {
@@ -156,7 +169,7 @@ def prune(profile):
 
 
 def menu(current):
-    print("\nBruhWTHDidYouWrite 1.2.0  ·  Linux setup")
+    print("\nBruhWTHDidYouWrite 1.2.2  ·  Linux setup")
     print("Current setup:", current or "not configured")
     print("All setups proofread locally. Cloud Rewrite is optional in every setup.")
     print("Switching keeps downloads for reuse. Firefox settings and API keys stay separate.\n")
@@ -244,7 +257,8 @@ def main():
         print("Inactive bundled downloads removed.")
     else:
         install(choice)
-        print(f"Active setup: {choice}. Use the matching Firefox extension (1.2.0).")
+        show_dictionary_status()
+        print(f"Active setup: {choice}. Use the matching Firefox extension (1.2.2).")
         print("Run this installer again to switch, update or uninstall.")
 
 

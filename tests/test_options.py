@@ -65,13 +65,9 @@ class Settings(unittest.TestCase):
         self.assertEqual(self.p.evaluate('window.saved'),old)
         self.assertIn('failed',self.p.locator('#feedback').inner_text())
 
-    def test_last_check_stays_enabled(self):
-        self.p.locator('#punctuation').uncheck()
-        self.p.locator('#capitalization').uncheck()
-        self.p.locator('#grammar').uncheck()
-        self.p.locator('#spelling').click()
-        self.assertTrue(self.p.locator('#spelling').is_checked())
-        self.assertFalse(self.p.evaluate('window.saved.grammar'))
+    def test_unified_proofread(self):
+        self.assertEqual(self.p.locator('#checks input').count(),0)
+        self.assertIn("spelling, grammar, capitalization and punctuation",self.p.locator('#checks').inner_text())
 
     def prepare_cloud(self):
         self.p.evaluate("""()=>{

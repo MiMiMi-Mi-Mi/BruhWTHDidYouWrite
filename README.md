@@ -2,19 +2,20 @@
 
 Select German or English text in Firefox, press **Ctrl+Shift+Space**, review the changes and press **Ctrl+Enter** to apply. The shortcut is customizable. Suggestions are experimental and can be wrong.
 
-**[Install signed 1.1.2 for Linux](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/tag/v1.1.2-experimental)** · [1.1.2 instructions](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/blob/v1.1.2-experimental/README.md)
+**[Signed Firefox extension](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/raw/refs/heads/main/downloads/BruhWTHDidYouWrite-1.2.2.xpi)** · **[Linux setup](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/raw/refs/heads/main/downloads/BruhWTHDidYouWrite-1.2.2-Linux-setup.zip)**
 
-> **1.2.0 is unsigned development code.** The signed 1.1.2 release still uses the selected provider for ordinary checks. Choose Local AI in 1.1.2 to keep proofreading offline.
+For a new installation, download both files. The helper is shared by your Firefox profiles.
 
-## New in 1.2.0
+## New in 1.2.2
 
+- Proofread catches more English run-ons, including multiple missing sentence breaks in one selection.
 - Proofreading stays on your computer, even with DeepSeek connected. Only choosing cloud **Rewrite** sends selected text to the provider. [Privacy](PRIVACY.md)
 - German and English models switch by sentence. Local dictionaries and rules handle typos, grammar and mixed phrases like “den Bug gefixt”.
-- Toggle **Spelling**, **Grammar**, **Capitalization** and **Punctuation** independently. The preview updates without making another request.
+- **Proofread** checks spelling, grammar, capitalization and punctuation together. Reject individual suggestions or choose **Rewrite** to rephrase.
 
-## Install or update 1.2.0
+## Install or update 1.2.2
 
-Use Firefox 140+ on x86-64 Linux and Python 3.12–3.14 with venv. Extract the matching 1.2.0 bundle or source. In the folder containing setup.py, run as your regular user.
+Use Firefox 140+ on x86-64 Linux and Python 3.12–3.14 with venv. Extract the Linux setup ZIP. Leave the XPI intact. In the folder containing setup.py, run as your regular user.
 
 ```sh
 python3 -I setup.py
@@ -27,11 +28,11 @@ python3 -I setup.py
 | 3 · Full | Same as Proofread | Qwen | 5 GB |
 | 4 · Rewrite | Rules and dictionaries | Qwen | 3 GB |
 
-**Using DeepSeek?** Choose **2** for local proofreading. Every setup supports optional cloud Rewrite. Install secret-tool, unlock your Linux keyring and connect under **AI Provider**. API charges may apply. Hunspell 1.7 with de_DE and en_US adds spelling coverage.
+**Using DeepSeek?** Choose **2** for local proofreading. Every setup supports optional cloud Rewrite. Install secret-tool, unlock your Linux keyring and connect under **AI Provider**. API charges may apply. The Linux setup ZIP includes German and English dictionaries for Hunspell 1.7. Without Hunspell, the built-in word lists still work.
 
-**Switch or update** by running the same command again. Choose **1–4** to switch, **5** to refresh the current setup from the extracted files or **6** to delete unused downloads. Switching keeps cached models and Firefox settings. The helper is shared by all Firefox profiles for your Linux user.
+**Switch or update** by running the same command again. Choose **1–4** to switch, **5** to refresh the current setup from the extracted files or **6** to delete unused downloads. Switching keeps cached models and Firefox settings.
 
-**Firefox installation is separate.** Back up under **Writing → Back up**. Keep 1.1.2 installed when upgrading. Once signed, choose **Ctrl+Shift+A → Extensions → gear → Install Add-on From File…** and select the 1.2.0 XPI. Update the helper and extension together. For temporary testing, run `python3 package.py` and load the ZIP via about:debugging.
+**In Firefox**, open **Ctrl+Shift+A → Extensions → gear → Install Add-on From File…** and select the signed 1.2.2 XPI. When upgrading, back up under **Writing → Back up** before you start. Keep the existing add-on installed and update both the helper and extension.
 
 ## Uninstall
 

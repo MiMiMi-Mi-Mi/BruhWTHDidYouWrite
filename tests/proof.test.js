@@ -63,3 +63,34 @@ test('1,000 generated mixed-language combinations retain every sentence and sepa
       'Ich habe den '+noun+' '+verb+'.'+gap+'Please check the '+item+'.');
   }
 });
+test('English independent statements, agreement and typos with no optional engines',()=>{
+  for (const [draft,expected] of [
+    ['Waiting for a reply is awful I hate that wait','Waiting for a reply is awful. I hate that wait.'],
+    ['The app works well we should keep it','The app works well. We should keep it.'],
+    ['That is great I love it','That is great. I love it.'],
+    ['It is the book I love.','It is the book I love.'],
+    ['I know I need help.','I know I need help.'],
+    ['If the build is ready I can test it.','If the build is ready I can test it.'],
+    ['He doesnt likes it.','He doesn’t like it.'.replace('’',"'")],
+    ['My friends is late.','My friends are late.'],
+    ['teh app is wierd','The app is weird.'],
+    ['I did went there.','I did go there.']
+  ]) assert.equal(check(draft),expected,draft);
+});
+test('Independent English clauses after names and complete descriptions',()=>{
+  for (const [draft,expected] of [
+    ["I love Solaris I think it's the best film ever made I am happy you agree.",
+     "I love Solaris. I think it's the best film ever made. I am happy you agree."],
+    ["We visited New York I think that was in July.", "We visited New York. I think that was in July."],
+    ["I watched Moon I think it’s the best film ever released I wish you’d seen it.",
+     "I watched Moon. I think it’s the best film ever released. I wish you’d seen it."],
+    ["I enjoyed it I am glad I went.","I enjoyed it. I am glad I went."],
+    ["I love the film I think you recommended.","I love the film I think you recommended."],
+    ["I think it's the best film I have seen.","I think it's the best film I have seen."],
+    ["I love that I can decide.","I love that I can decide."],
+    ["I love how I feel after a walk.","I love how I feel after a walk."],
+    ["I love Solaris. I think it's the best film ever made. I am happy you agree.",
+     "I love Solaris. I think it's the best film ever made. I am happy you agree."],
+    ["I love Solaris, but I think the sequel is better.","I love Solaris, but I think the sequel is better."]
+  ]) assert.equal(check(draft),expected,draft);
+});

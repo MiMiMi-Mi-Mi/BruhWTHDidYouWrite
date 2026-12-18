@@ -6,32 +6,34 @@ from playwright.sync_api import sync_playwright
 EXT = Path(__file__).resolve().parents[1] / "extension"
 
 class Review(unittest.TestCase):
-    def test_mixed_suggestion_switches_without_second_inference(self):
-        for spelling_only in (True,False):
-            self.p.set_content('<textarea>It realy work.</textarea>')
-            self.p.evaluate("""()=>{window.saved={}; window.sent=[];
-              browser.runtime.sendMessage=async msg=>{
-                sent.push(msg);
-                return {edits:[{before:'realy work',after:'really works',kind:'spelling',why:'Mixed edit.'}]};
-              }}""")
-            box=self.p.locator('textarea')
-            box.focus()
-            self.p.keyboard.press('Control+a')
-            self.p.add_script_tag(path=str(EXT/'review.js'))
-            self.click('Corrected')
-            preview=self.p.locator('.body .text')
-            self.assertEqual(preview.text_content(),'It really works.')
-            self.click('Grammar')
-            self.assertEqual(preview.text_content(),'It really work.')
-            self.click('Grammar')
-            self.click('Spelling')
-            self.assertEqual(preview.text_content(),'It realy works.')
-            if spelling_only:
-                self.click('Spelling')
-                self.click('Grammar')
-            self.assertEqual(self.p.evaluate('sent.length'),1)
-            self.p.keyboard.press('Control+Enter')
-            self.assertEqual(box.input_value(),'It really work.' if spelling_only else 'It realy works.')
+    def test_two_modes_and_cached_proofread(self):
+        self.p.evaluate("()=>{saved={spelling:false,punctuation:false,grammar:false,capitalization:false}}")
+        self.invoke()
+        self.assertEqual(self.p.locator(".pillset button").all_text_contents(),["Proofread","Rewrite"])
+        boxes=self.p.locator(".pillset button").evaluate_all("bs=>bs.map(b=>b.getBoundingClientRect())")
+        self.assertEqual(boxes[0]['top'],boxes[1]['top'])
+        self.assertAlmostEqual(boxes[0]['width'],boxes[1]['width'],delta=1)
+        self.click("Corrected")
+        self.click("Proofread")
+        self.click("Rewrite")
+        self.click("Proofread")
+        self.assertEqual(self.p.locator(".body .text").text_content(),"It really works.")
+        self.assertEqual(self.p.evaluate("sent.length"),2)
+        self.p.keyboard.press("Control+Enter")
+        self.assertEqual(self.p.locator('textarea').input_value(),"Prefix. It really works. End.")
+
+    def test_run_on_without_system_dictionaries_or_model_edits(self):
+        box=self.p.locator("textarea")
+        box.fill("Waiting for the update is awful I hate that wait")
+        self.p.keyboard.press("Control+a")
+        self.p.evaluate("""()=>{browser.runtime.sendMessage=async msg=>({
+          edits:[],proof:{missing:["de_DE","en_US"],loaded:["en"],suggestions:[]}
+        })}""")
+        self.p.add_script_tag(path=str(EXT/'review.js'))
+        self.click("Corrected")
+        self.assertNotIn("en_US",self.p.get_by_role("dialog").inner_text())
+        self.click("Apply (Ctrl+Enter)")
+        self.assertEqual(box.input_value(),"Waiting for the update is awful. I hate that wait.")
 
     def test_english_run_on_and_mislabeled_contraction(self):
         original="The ferry leaves the port meanwhile hes already waiting at the gate."
@@ -47,10 +49,6 @@ class Review(unittest.TestCase):
         self.click('Corrected')
         preview=self.p.locator('.body .text')
         self.assertEqual(preview.text_content(),expected)
-        self.click('Grammar')
-        self.assertEqual(preview.text_content(),original)
-        self.assertTrue(self.p.get_by_role('button',name='Apply (Ctrl+Enter)').is_disabled())
-        self.click('Grammar')
         self.assertEqual(self.p.evaluate('sent.length'),1)
         self.click('Apply (Ctrl+Enter)')
         self.assertEqual(box.input_value(),expected)
@@ -69,12 +67,6 @@ class Review(unittest.TestCase):
         self.click('Corrected')
         dialog=self.p.get_by_role('dialog')
         self.assertIn(expected,dialog.inner_text())
-        self.click('Grammar')
-        self.assertIn('Plugin entwickelt in Java und',dialog.inner_text())
-        self.click('Grammar')
-        self.click('Spelling')
-        self.assertIn('plugin in java entwickelt und',dialog.inner_text())
-        self.click('Spelling')
         self.assertEqual(self.p.evaluate('sent.length'),1)
         self.p.keyboard.press('Control+Enter')
         self.assertEqual(box.input_value(),expected)
@@ -134,25 +126,12 @@ class Review(unittest.TestCase):
         self.assertEqual(preview.text_content(),"Ich habe gestern einen guten Film gesehen, weil ich Zeit hatte.")
         self.assertEqual(self.p.evaluate("sent[0].provider"),"local")
         self.assertEqual(self.p.evaluate("sent[0].request.mode"),"proofread")
-        self.click("Grammar")
-        self.click("Capitalization")
-        self.click("Punctuation")
-        self.assertEqual(preview.text_content(),"ich habe gestern ein guten film gesehen weil ich zeit hatte")
-        self.click("Grammar")
-        self.click("Spelling")
-        self.assertEqual(preview.text_content(),"ich habe gesten einen guten film gesehen weil ich zeit hatte")
-        self.click("Punctuation")
-        self.click("Grammar")
-        self.assertEqual(preview.text_content(),"ich habe gesten ein guten film gesehen, weil ich zeit hatte.")
-        self.click("Capitalization")
-        self.click("Punctuation")
-        self.assertEqual(preview.text_content(),"Ich habe gesten ein guten Film gesehen weil ich Zeit hatte")
         self.assertEqual(self.p.evaluate("sent.length"),1)
         self.click("Rewrite")
         self.assertEqual(self.p.evaluate("sent[1].provider"),"deepseek")
         self.assertEqual(self.p.evaluate("sent[1].request.mode"),"rewrite")
 
-    def test_punctuation_switch(self):
+    def test_punctuation_in_proofread(self):
         box=self.p.locator("textarea")
         box.fill("Ich hoffe dass du kommst")
         self.p.keyboard.press("Control+a")
@@ -161,9 +140,6 @@ class Review(unittest.TestCase):
         self.click("Corrected")
         preview=self.p.locator(".body .text")
         self.assertEqual(preview.text_content(),"Ich hoffe, dass du kommst.")
-        self.click("Punctuation")
-        self.assertEqual(preview.text_content(),"Ich hoffe dass du kommst")
-        self.click("Punctuation")
         self.assertEqual(self.p.evaluate("sent.length"),1)
         self.p.keyboard.press("Control+Enter")
         self.assertEqual(box.input_value(),"Ich hoffe, dass du kommst.")
@@ -172,12 +148,12 @@ class Review(unittest.TestCase):
         self.invoke()
         self.assertEqual(self.p.evaluate("sent[0].request.text"),'It realy work.')
         self.click("Learn")
-        self.click("Grammar")
+        self.p.get_by_role("button",name="Reject",exact=True).last.click()
         self.assertEqual(self.p.evaluate("sent.length"),1)
         self.p.keyboard.press("Control+Enter")
         self.assertEqual(self.p.locator('textarea').input_value(),'Prefix. It really work. End.')
         self.assertEqual(self.p.get_by_role('dialog').count(),0)
-        self.assertEqual(self.p.evaluate('saved'),dict(grammar=False,view='learn',mode='proofread'))
+        self.assertEqual(self.p.evaluate('saved'),dict(view='learn'))
 
     def test_dictionary_and_cache(self):
         self.invoke()
@@ -192,7 +168,7 @@ class Review(unittest.TestCase):
     def test_rewrite_and_stale(self):
         self.invoke()
         self.click('Rewrite')
-        self.click('Rewrite')
+        self.click('Proofread')
         self.assertEqual(self.p.evaluate("sent.length"),2)
         self.p.locator('textarea').evaluate("t=>t.value='A new draft'")
         self.p.keyboard.press('Control+Enter')
@@ -287,7 +263,7 @@ class Review(unittest.TestCase):
         self.assertIn('usage. It could',paragraphs[1])
         self.assertEqual(paragraphs[2],"The graph is red. I know it doesn't match the legend.")
 
-    def test_dictionary_fallback_and_combined_toggle(self):
+    def test_dictionary_fallback_and_combined_correction(self):
         for error in [False, True]:
             self.p.set_content('<textarea>A difefrent colors.</textarea>')
             self.p.evaluate("""fail=>{browser.runtime.sendMessage=async msg=>{
@@ -306,12 +282,8 @@ class Review(unittest.TestCase):
             else:
                 self.click("Corrected")
                 self.assertIn('A different color.',self.p.get_by_role('dialog').inner_text())
-                self.click("Spelling")
-                self.assertIn('A difefrent color.',self.p.get_by_role('dialog').inner_text())
-                self.click("Spelling")
-                self.click("Grammar")
             self.click('Apply (Ctrl+Enter)')
-            self.assertEqual(box.input_value(),'A different colors.')
+            self.assertEqual(box.input_value(),'A different colors.' if error else 'A different color.')
 
 if __name__ == '__main__':
     unittest.main()

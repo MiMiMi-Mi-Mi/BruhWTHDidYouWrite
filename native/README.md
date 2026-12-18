@@ -1,6 +1,6 @@
 # BruhWTHDidYouWrite helper
 
-Start with [installation and updates](../README.md#install-or-update-120). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
+Start with [installation and updates](../README.md#install-or-update-122). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
 
 ## Installer
 
@@ -12,7 +12,7 @@ For unattended installs use `--profile light`, `--profile proof`, `--profile ful
 
 Proofread and Full fetch [Proofbird German](https://huggingface.co/proofbird/gector-bert-de) and [Proofbird English](https://huggingface.co/proofbird/gector-bert-en) ONNX models by Patrick Andrew Hartnett. Revisions and SHA-256 digests are in models.json. The installer keeps each model's LICENSE and NOTICE beside the weights. Only local inference runs during a check. No remote scripts are loaded. The helper uses a private Python environment with hash-pinned wheels for CPU inference.
 
-The checker reads system Hunspell 1.7 dictionaries from /usr/share/hunspell (de_DE and en_US, .dic and .aff). Missing dictionaries or models leave the built-in checks available. The model suggests single-word changes. Rules handle punctuation and longer changes. Ambiguous phrases and slang can still produce mistakes.
+The checker reads system Hunspell 1.7 dictionaries from /usr/share/hunspell (de_DE and en_US, .dic and .aff). If system dictionaries are missing, the Linux bundle installs verified fallback data alongside the helper. These are the German LibreOffice de_DE_frami and US English SCOWL files from the reviewer inputs. The Linux bundle includes license texts in native/dictionaries. Source-only installs use the system dictionaries. Missing Hunspell or models leave the built-in checks available. The model suggests single-word changes. Rules handle punctuation and longer changes. Ambiguous phrases and slang can still produce mistakes.
 
 ## Optional local Rewrite engine
 

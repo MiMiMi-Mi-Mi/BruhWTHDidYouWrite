@@ -53,6 +53,51 @@
   agreement.es=agreement.er;
   const forms=Object.values(agreement);
   const title=s=>s[0].toUpperCase()+s.slice(1);
+  // Conservative evidence of a finished clause before a new subject.
+  // A bare common noun may introduce a relative clause ("the film I love").
+  const namedObject=/^(?:i|we|you|they|he|she) +(?:(?:really|absolutely|just|already|recently) +){0,2}(?:(?:love|like|hate)[sd]?|enjoy(?:s|ed)?|prefers?|watch(?:es|ed)?|saw|finished|visited|read|played) +(.+)$/iu;
+  const nameOrPronoun=/^(?:it|him|her|them|(?:\p{Lu}[\p{L}\d’'-]+)(?: +\p{Lu}[\p{L}\d’'-]+){0,4})$/u;
+  const completeDescription=/\b(?:is|are|was|were|has been|have been|it['’]s|that['’]s|they['’]re|he['’]s|she['’]s)\s+[^,;.!?]{1,100}\bever +(?:made|written|built|created|produced|released|seen|played|read|filmed|recorded|published|invented|designed)$/iu;
+  function finishedEnglishClause(left) {
+    const object=namedObject.exec(left)?.[1];
+    if (object && !/^(?:the|a|an|every|any|all|what|who|how|where|when|that|this)\b/iu.test(object) &&
+        nameOrPronoun.test(object)) return true;
+    return completeDescription.test(left);
+  }
+
+  // Look for a complete predicate before a new independent clause. A pronoun
+  // alone is insufficient ("the book I love", "I know I need help").
+  function englishBoundaries(text,suggest) {
+    const next=/()[ \t]+(?=(?:I|i|we|you|they|he|she|it) +(?:hate|love|like|think|believe|feel|want|need|hope|wish|prefer|know|guess|mean|agree|remember|understand|can|will|should|would|could|have|has|had|am|are|is|was|were|do|does|did|don['’]?t|doesn['’]?t|can['’]?t|just|really|still|also|never|always)\b)/dgiu;
+    const predicate=/\b(?:is|are|was|were|looks?|seems?|sounds?|feels?|became|gets?|got|went|works?|worked|failed|finished|ended|stopped|did|does|has|have|had|can|could|would|should|will)\b/iu;
+    const ending=/\b(?:good|bad|awful|evil|terrible|horrible|amazing|great|fantastic|nice|cool|wrong|right|sad|crazy|insane|ridiculous|true|false|ready|fine|happy|upset|angry|tired|sorry|sick|difficult|easy|hard|impossible|important|broken|done|okay|ok|enough|better|worse|well|slow|fast|annoying|weird|perfect|different|real|finished|failed|worked|works|stopped|over|late|funny|unfair|awesome|beautiful|interesting|expensive|unacceptable)$/iu;
+    let last=0;
+    for(const m of text.matchAll(next)) {
+      const left=text.slice(last,m.index).split(/[.!?;:\n]/u).at(-1).trim();
+      const complete=ending.test(left) && predicate.test(left) && left.split(/\s+/u).length>=2;
+      if (!complete && !finishedEnglishClause(left)) continue;
+      if (/^(?:if|although|when|while|because|unless|as soon as|even though|since|once|whenever)\b[^,]*$/iu.test(left) ||
+          /\b(?:how|as|so|too) +\w+$/iu.test(left) || /\b(?:only|the|a|an|every|any) +(?:evil|wrong|right|work|works|late|well)$/iu.test(left)) continue;
+      suggest(m,1,'.','punctuation','These are independent statements. Put a period between them.',
+        'Hier stehen zwei selbstständige Aussagen. Trenne sie durch einen Punkt.');
+      last=m.index+m[0].length;
+      const initial=text[last];
+      if (/[a-z]/u.test(initial)) {
+        const first=/[a-z]/dyu;
+        first.lastIndex=last;
+        suggest(first.exec(text),0,initial.toUpperCase(),'capitalization','Capitalize the new sentence.',
+          'Schreibe den neuen Satzanfang groß.');
+      }
+    }
+    const clause=text.slice(last).trim();
+    const statement=/^(?:[a-z]+ +){1,16}(?:is|are|was|were|has|have|had|looks?|seems?|works?|worked|feels?|sounds?|needs?|wants?|likes?|loves?|hates?|makes?|failed|finished) +\p{L}/iu;
+    if ((last || statement.test(clause)) && !/^(?:who|what|when|why|which|how|where|if|unless|because|can|could|should|would|do|does|did|is|was|will|are|have|has|were|please tell me (?:why|how))\b/iu.test(clause) &&
+        !/\b(?:a|the|to|of|if|and|or|but|that|with|for|in|at|on|from|because|is|was|are|were|have|has|can|could|will|would|should)$/iu.test(clause)) {
+      const end=/(?<=\p{L})()(?=[ \t]*$)/du.exec(text);
+      if (end) suggest(end,0,'.','punctuation','End the statement with a period.','Setze am Satzende einen Punkt.');
+    }
+  }
+
   function rules(text,lang,explain) {
     const out=[];
     const german=explain==='de' || (explain!=='en' && lang==='de');
@@ -109,6 +154,22 @@
       if (/^\s*(?:kannst du|könnt ihr|kann ich|hast du|wie kann ich|wo ist|warum ist|was ist) +.+\p{L}\s*$/iu.test(text))
         rule(/(?<=\p{L})()(?= *$)/dgu,'?','End the question with a question mark.','Fragen enden mit einem Fragezeichen.','punctuation');
     } else {
+      englishBoundaries(text,suggest);
+      rule(/(?<=^(?:he|she|it) +)(don['’]?t|haven['’]?t|aren['’]?t)(?= +[a-z])/dgiu,
+        m=>({dont:"doesn't",havent:"hasn't",arent:"isn't"}[m[1].toLowerCase().replace(/['’]/u,'')]),
+        'Match the contracted auxiliary to the singular subject.','Passe die Kurzform an das Subjekt im Singular an.');
+      rule(/(?<=^(?:they|we|you) +)(doesn['’]?t|hasn['’]?t|isn['’]?t)(?= +[a-z])/dgiu,
+        m=>({doesnt:"don't",hasnt:"haven't",isnt:"aren't"}[m[1].toLowerCase().replace(/['’]/u,'')]),
+        'Match the auxiliary to the pronoun.','Passe das Hilfsverb an das Pronomen an.');
+      rule(/(?<=^(?:my|the|our|your|their|these|those) +(?:friends|parents|kids|children|people|users|tests|files|results|changes|models|rules|settings|updates|servers|issues|problems) +)(is|was|has|does)\b/dgiu,
+        m=>({is:'are',was:'were',has:'have',does:'do'}[m[1].toLowerCase()]),
+        'A plural subject needs a plural verb.','Das Subjekt steht im Plural. Passe das Verb an.');
+      rule(/(?<=\b(?:did|didn['’]?t|does|doesn['’]?t|don['’]?t|cannot|can['’]?t|should|would|must|could) +)(went|saw|wrote|did|took|ate|gave|broke|chose|goes|likes|works|wants|knows|needs|runs|makes|looks|uses)\b/dgu,
+        m=>({went:'go',saw:'see',wrote:'write',did:'do',took:'take',ate:'eat',gave:'give',broke:'break',chose:'choose',goes:'go'}[m[1]]||m[1].slice(0,-1)),
+        'Use the base verb after this auxiliary.','Nach diesem Hilfsverb steht die Grundform.');
+      rule(/\b(teh|thier|becuase|definately|seperate|recieve|wich|alot|grammer|wierd|untill|tommorow|presistent|corrwct|algorythm|puncuation)\b/dgiu,
+        m=>({teh:'the',thier:'their',becuase:'because',definately:'definitely',seperate:'separate',recieve:'receive',wich:'which',alot:'a lot',grammer:'grammar',wierd:'weird',untill:'until',tommorow:'tomorrow',presistent:'persistent',corrwct:'correct',algorythm:'algorithm',puncuation:'punctuation'}[m[1].toLowerCase()]),
+        'Use the standard spelling here.','Verwende hier die übliche Schreibweise.','spelling');
       if (/^\s*please +(?:check|tell|send|read|review|try|help) +.+\p{L}\s*$/iu.test(text))
         rule(/(?<=\p{L})()(?= *$)/dgu,'.','End the request with a period.','Schließe die Bitte mit einem Punkt ab.','punctuation');
       rule(/^\s*([a-z]+)(?![\p{L}\d_])/dgu,m=>title(m[1]),'Capitalize the sentence opening.','Schreibe den Satzanfang groß.','capitalization');
@@ -129,7 +190,7 @@
         m=>({went:'gone',saw:'seen',wrote:'written',did:'done',took:'taken',ate:'eaten',gave:'given',broke:'broken',chose:'chosen'}[m[1]]),
         'Use the past participle after have.','Nach „have“ steht das Partizip.');
     }
-    return out;
+    return out.sort((a,b)=>Number(a.kind==='capitalization')-Number(b.kind==='capitalization'));
   }
   function normalize(edit) {
     const {before,after}=edit;
@@ -137,23 +198,6 @@
     if (before.toLowerCase()===after.toLowerCase()) edit.kind='capitalization';
     else if (edit.kind==='grammar' && before.replace(/[\s.,!?-]/gu,'').toLowerCase()===
              after.replace(/[\s.,!?-]/gu,'').toLowerCase()) edit.kind='punctuation';
-    if (edit.parts?.length && edit.parts.every(p=>p.before.toLowerCase()===p.after.toLowerCase())) {
-      edit.depends='capitalization';
-      for(const part of edit.parts) part.kind='capitalization';
-    }
-    // Keep an inserted sentence boundary independent of its initial capital.
-    if (edit.kind==='punctuation' && after.startsWith('. ') && /\p{Ll}/u.test(before)) {
-      const first=before.search(/\p{Ll}/u);
-      edit.depends='capitalization';
-      edit.unpatched=after.replace(/\p{Lu}/u,c=>c.toLowerCase());
-      edit.parts=[{start:edit.start+first,end:edit.start+first+1,before:before[first],
-        after:before[first].toUpperCase(),kind:'capitalization',why:edit.why}];
-    } else if (['grammar','spelling'].includes(edit.kind) && /^\p{Ll}/u.test(before) && /^\p{Lu}/u.test(after)) {
-      edit.depends='capitalization';
-      edit.unpatched=after[0].toLowerCase()+after.slice(1);
-      edit.parts=[{start:edit.start,end:edit.start+1,before:before[0],after:before[0].toUpperCase(),
-        kind:'capitalization',why:edit.why}];
-    }
     return edit;
   }
 
@@ -182,7 +226,7 @@
       if (!fragment.trim() || !/\p{L}/u.test(fragment)) continue;
       const end=offset+fragment.length;
       const inside=e=>offset<=e.start && e.end<=end;
-      const shift=(e,delta)=>({...e,start:e.start+delta,end:e.end+delta,parts:e.parts?.map(p=>shift(p,delta))});
+      const shift=(e,delta)=>({...e,start:e.start+delta,end:e.end+delta});
       const words=spell.filter(e=>inside(e) && (!known.has(e.start) || e.before.toLowerCase()===e.after.toLowerCase()))
         .map(e=>shift(e,-offset));
       const basic=BruhEdits.parse(fragment,{edits:[]},{...prefs,language,dictionary:[]},words);
@@ -192,6 +236,12 @@
         for(const e of [...basic,...extras]) if(e.start===fragment.length && !e.before) e.skip=true;
       }
 
+      // Combine a first-word fix and its new capital into a single rejection.
+      for (const item of extras) {
+        const opening=extras.find(e=>e.kind==='capitalization' && e.start===item.start);
+        if (opening && item.kind!=='capitalization' && item.after && /^[a-z]/u.test(item.after))
+          item.after=title(item.after);
+      }
       for(const item of extras) add(shift(item,offset));
       const model=(proof.suggestions || []).filter(inside);
       for(const item of basic) {

@@ -2,7 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const defaults = {
-  spelling: true, grammar: true, punctuation: true, capitalization: true, wordLists: true, mode: 'proofread', language: 'auto', explain: 'auto',
+  wordLists: true, mode: 'proofread', language: 'auto', explain: 'auto',
   style: 'Natural', instructions: '', device: 'cpu', view: 'changes', dictionary: []
 };
 const icons = {
@@ -70,11 +70,6 @@ function renderSetting(key, value) {
 function connectPreferences() {
   for (const control of document.querySelectorAll('[data-setting]')) {
     control.addEventListener('change', async () => {
-      if (!document.querySelector('#checks input:checked') && control.type === 'checkbox') {
-        control.checked = true;
-        notify('Keep at least one proofreading check enabled.', true);
-        return;
-      }
       updateLabels();
       const value = control.type === 'checkbox' ? control.checked : control.value;
       try {
@@ -334,10 +329,6 @@ function readBackup(data) {
   const settings={};
   for (const [key,example] of Object.entries(defaults)) {
     const value=data.settings[key];
-    if (value===undefined && ['punctuation','capitalization'].includes(key)) {
-      settings[key]=data.settings[key==='capitalization'?'spelling':'grammar'];
-      continue;
-    }
     if (key==='dictionary') {
       if (!Array.isArray(value) || value.length>1000 || !value.every(entryValid) ||
           new Set(value.map(x=>normalize(x.word))).size!==value.length) throw Error();
@@ -350,7 +341,6 @@ function readBackup(data) {
     } else if (typeof value==='string' && !Array.from($(key).options).some(o=>o.value===value)) throw Error();
     settings[key]=value;
   }
-  if (!settings.spelling && !settings.grammar && !settings.punctuation && !settings.capitalization) throw Error();
   return settings;
 }
 $('backup').onclick=async()=>{

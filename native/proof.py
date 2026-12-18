@@ -26,7 +26,7 @@ def candidate(text, match, offset, after, kind, source, confidence):
 
 
 class Dictionary:
-    """Hunspell C API. Use only system dictionaries and handle their declared encoding."""
+    """Hunspell C API. Use system or verified bundled dictionaries and handle their declared encoding."""
     def __init__(self, base):
         lib = self.lib = c.CDLL("libhunspell-1.7.so.0")
         ptr, string, vector = c.c_void_p, c.c_char_p, c.POINTER(c.c_char_p)
@@ -74,10 +74,15 @@ def spelling(parts, result, folder=Path("/usr/share/hunspell")):
     dictionaries = {}
     try:
         for language, name in (("de", "de_DE"), ("en", "en_US")):
-            try:
-                dictionaries[language] = Dictionary(folder / name)
-            except OSError:
-                result["missing"].append(name)
+            for location in (folder, ROOT / "dictionaries"):
+                try:
+                    dictionaries[language] = Dictionary(location / name)
+                    break
+                except (OSError, AttributeError):
+                    continue
+            else:
+                if any(part[2] == language for part in parts):
+                    result["missing"].append(name)
         cache = {}
         for offset, text, lang in parts:
             if lang not in dictionaries:

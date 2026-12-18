@@ -62,7 +62,35 @@ def get_model():
     return path
 
 
+# The Linux download can carry the same offline dictionaries as the reviewer kit.
+DICTIONARY_FILES = {
+    "de_DE.aff": "646bf3333ac69c23e9d794533ee5241d6f755c359e8fe10a648f87613743d594",
+    "de_DE.dic": "4ca3c958b0e5545910999bc246f668840bf8ede3df8e5e6790d05edd5a586c38",
+    "en_US.aff": "70fe5778717d097ce2f3326baaa5c1e4d2206d81a5a81d3ea8e11c4770806dd5",
+    "en_US.dic": "829a043cf078d1e80e886289a13823454977f442a239a859d2133ea61944aa60",
+    "GPL-2": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+    "GPL-3": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "SCOWL.txt": "1d7c0128f6c72d2270bf1b271b37a3a21267f759161b68c4dc6c501574c0892e"
+}
+
+
+def install_dictionaries():
+    source = Path(__file__).with_name("dictionaries")
+    if not source.is_dir():
+        return
+    target = BASE / "dictionaries"
+    if target.is_symlink():
+        raise SystemExit("Cannot install dictionaries into a linked folder.")
+    for name, digest in DICTIONARY_FILES.items():
+        data = (source / name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise SystemExit("Dictionary verification failed. Extract the Linux bundle again.")
+    for name in DICTIONARY_FILES:
+        put(target / name, (source / name).read_bytes())
+
+
 def register(profile=None):
+    install_dictionaries()
     put(BASE / "proof.py", Path(__file__).with_name("proof.py").read_bytes())
     put(BASE / "cloud.py", Path(__file__).with_name("cloud.py").read_bytes())
     reg = {"name": HOST, "description": "BruhWTHDidYouWrite writing assistant", "path": str(BASE / "host.py"),
@@ -89,6 +117,12 @@ def main():
     if MANIFEST.exists() and os.path.normpath(json.loads(MANIFEST.read_text()).get("path", "")) != os.path.normpath(BASE / "host.py"):
         raise SystemExit("A different native registration already exists.")
     if args.uninstall:
+        target = BASE / "dictionaries"
+        if target.is_dir() and not target.is_symlink():
+            for name in DICTIONARY_FILES:
+                (target / name).unlink(missing_ok=True)
+            if not any(target.iterdir()):
+                target.rmdir()
         for path in (MANIFEST, BASE / "profile.json", BASE / "proof.py", BASE / "host.py", BASE / "cloud.py", BASE / "paths.json"):
             path.unlink(missing_ok=True)
         print("Helper registration removed.")
