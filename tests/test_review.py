@@ -114,7 +114,7 @@ class Review(unittest.TestCase):
         box.fill("ich habe gesten ein guten film gesehen weil ich zeit hatte")
         self.p.keyboard.press("Control+a")
         self.p.evaluate("""()=>{
-          window.saved={mode:'rewrite',ai:{active:'deepseek',entries:{deepseek:{}}}};
+          window.saved={mode:'proofread',ai:{active:'deepseek',entries:{deepseek:{}}}};
           browser.runtime.sendMessage=async msg=>{
             sent.push(msg);
             return msg.request.mode==='rewrite' ? {rewrite:'Test.',why:'Test'} : {edits:[],proof:{}};
@@ -130,6 +130,34 @@ class Review(unittest.TestCase):
         self.click("Rewrite")
         self.assertEqual(self.p.evaluate("sent[1].provider"),"deepseek")
         self.assertEqual(self.p.evaluate("sent[1].request.mode"),"rewrite")
+
+        self.assertEqual(self.p.evaluate("saved.mode"),"proofread")
+
+    def test_shortcut_rewrites_only_selection_once(self):
+        self.p.evaluate("""()=>{saved={mode:'rewrite',style:'Concise',
+          ai:{active:'deepseek',entries:{deepseek:{}}}}}""")
+        self.invoke()
+        self.assertEqual(self.p.evaluate("sent.map(m=>[m.provider,m.request.mode,m.request.style,m.request.text])"),
+                         [["deepseek","rewrite","Concise","It realy work."]])
+        self.assertEqual(self.p.locator("textarea").input_value(),"Prefix. It realy work. End.")
+        self.click("Proofread")
+        self.assertEqual(self.p.evaluate("sent[1].provider"),"local")
+        self.assertEqual(self.p.evaluate("saved.mode"),"rewrite")
+        self.p.keyboard.press("Escape")
+        self.invoke()
+        self.assertEqual(self.p.evaluate("sent[2].request.mode"),"rewrite")
+        self.p.keyboard.press("Control+Enter")
+        self.assertEqual(self.p.locator("textarea").input_value(),"Prefix. It really works! End.")
+
+    def test_local_rewrite_shortcut(self):
+        self.p.evaluate("()=>{saved={mode:'rewrite'}}")
+        self.invoke()
+        self.assertEqual(self.p.evaluate("sent.map(m=>[m.provider,m.request.mode])"),[["local","rewrite"]])
+
+    def test_disconnected_shortcut_stays_local(self):
+        self.p.evaluate("()=>{saved={mode:'rewrite',ai:{active:'none',entries:{}}}}")
+        self.invoke()
+        self.assertEqual(self.p.evaluate("sent.map(m=>[m.provider,m.request.mode])"),[["local","proofread"]])
 
     def test_punctuation_in_proofread(self):
         box=self.p.locator("textarea")

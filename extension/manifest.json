@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BruhWTHDidYouWrite",
   "description": "Proofread German and English locally. Optionally rewrite with a cloud provider. Requires the BruhWTHDidYouWrite Linux helper.",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "browser_specific_settings": {
     "gecko": {
       "id": "bruhwthdidyouwrite@local.invalid",

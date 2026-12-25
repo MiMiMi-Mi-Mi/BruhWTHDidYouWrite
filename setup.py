@@ -11,6 +11,7 @@ from pathlib import Path
 import platform
 import subprocess
 import sys
+import sysconfig
 import tarfile
 import tempfile
 import urllib.request
@@ -130,11 +131,21 @@ def native(*args):
     subprocess.run([sys.executable, "-I", SOURCE / "install.py", *args], check=True)
 
 
+def supports_proof_models():
+    # The pinned inference wheels target standard CPython builds only.
+    return (sys.implementation.name == "cpython"
+            and (3, 12) <= sys.version_info[:2] <= (3, 14)
+            and not sysconfig.get_config_var("Py_GIL_DISABLED"))
+
+
 def install(profile):
+    needs_proof = profile in ("proof", "full")
+    if needs_proof and not supports_proof_models():
+        raise SystemExit("Proofread and Full require standard CPython 3.12–3.14. "
+                         "If installed, run python3.14 -I setup.py with the same options. "
+                         "Light also supports cloud Rewrite without model downloads.")
     BASE.mkdir(parents=True, exist_ok=True)
-    if profile in ("proof", "full"):
-        if not (3, 12) <= sys.version_info[:2] <= (3, 14):
-            raise SystemExit("Use Python 3.12–3.14 for the proofreading models.")
+    if needs_proof:
         install_proof()
     if profile in ("rewrite", "full"):
         config = BASE / "paths.json"
@@ -169,7 +180,10 @@ def prune(profile):
 
 
 def menu(current):
-    print("\nBruhWTHDidYouWrite 1.2.2  ·  Linux setup")
+    print("\nBruhWTHDidYouWrite 1.2.3  ·  Linux setup")
+    print("Python:", platform.python_version())
+    if not supports_proof_models():
+        print("Options 2 and 3 need standard CPython 3.12–3.14. Prefer 3.14.")
     print("Current setup:", current or "not configured")
     print("All setups proofread locally. Cloud Rewrite is optional in every setup.")
     print("Switching keeps downloads for reuse. Firefox settings and API keys stay separate.\n")
@@ -258,7 +272,7 @@ def main():
     else:
         install(choice)
         show_dictionary_status()
-        print(f"Active setup: {choice}. Use the matching Firefox extension (1.2.2).")
+        print(f"Active setup: {choice}. Compatible with Firefox extension versions 1.2.2 and 1.2.3.")
         print("Run this installer again to switch, update or uninstall.")
 
 

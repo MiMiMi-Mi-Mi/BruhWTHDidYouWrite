@@ -37,8 +37,8 @@
     ai:{active:'local',entries:{}},view:'changes',language:'auto',explain:'auto',style:'Natural',instructions:'',device:'cpu',dictionary:[]});
   if (!alive) return;
   prefs.provider=prefs.ai.active;
-  // A remembered cloud choice must never upload a new selection on the shortcut.
-  if (prefs.provider!=='local') prefs.mode='proofread';
+  // Only an explicit Rewrite default can start a rewrite on the shortcut.
+  if (prefs.mode!=='rewrite' || prefs.provider==='none') prefs.mode='proofread';
   const {text,rect} = selection;
   const state = {text,prefs,edits:[],corrected:text,error:'',notice:'',loading:false};
   const cache = new Map();
@@ -168,7 +168,9 @@
     },
     set(change){
       state.notice='';
-      save(change);
+      // A one-off popup choice must not change the next shortcut's destination.
+      if (Object.hasOwn(change,'mode')) prefs.mode=change.mode;
+      else save(change);
       if (key()!==current) check();
       else draw();
     }

@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import runpy
+from unittest.mock import patch
 
 SETUP = Path(__file__).resolve().parents[1] / "setup.py"
 
@@ -33,6 +35,20 @@ class Menu(unittest.TestCase):
         proc = subprocess.run([self.base / "host.py"], input=struct.pack("=I", len(raw)) + raw,
                               env=self.env, capture_output=True, check=True, timeout=6)
         return json.loads(proc.stdout[4:])
+
+    def test_model_python_compatibility(self):
+        module = runpy.run_path(str(SETUP))
+        check = module["supports_proof_models"]
+        with patch("sysconfig.get_config_var", return_value=0):
+            for minor in (11, 12, 13, 14, 15):
+                with patch.object(sys, "version_info", (3, minor, 0)):
+                    self.assertEqual(check(), 12 <= minor <= 14)
+        with patch("sysconfig.get_config_var", return_value=1):
+            self.assertFalse(check())
+            with patch.dict(module["install"].__globals__, BASE=self.base):
+                with self.assertRaisesRegex(SystemExit, "CPython"):
+                    module["install"]("full")
+            self.assertFalse(self.base.exists())
 
     def test_exit_and_invalid_input(self):
         self.setup("bad\n0\n")

@@ -1,6 +1,6 @@
 # BruhWTHDidYouWrite helper
 
-Start with [installation and updates](../README.md#install-or-update-122). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
+Start with [installation and updates](../README.md#install-or-update-123). Disconnect keys before uninstalling. Read [privacy](../PRIVACY.md).
 
 ## Installer
 

@@ -2,18 +2,24 @@
 
 Select German or English text in Firefox, press **Ctrl+Shift+Space**, review the changes and press **Ctrl+Enter** to apply. The shortcut is customizable. Suggestions are experimental and can be wrong.
 
-**[Signed Firefox extension](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/raw/refs/heads/main/downloads/BruhWTHDidYouWrite-1.2.2.xpi)** · **[Linux setup](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/raw/refs/heads/main/downloads/BruhWTHDidYouWrite-1.2.2-Linux-setup.zip)**
+**[Signed Firefox extension](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/download/v1.2.3/BruhWTHDidYouWrite-1.2.3.xpi)** · **[Linux setup](https://github.com/MiMiMi-Mi-Mi/BruhWTHDidYouWrite/releases/download/v1.2.3/BruhWTHDidYouWrite-1.2.3-Linux-setup.zip)**
 
 For a new installation, download both files. The helper is shared by your Firefox profiles.
 
-## New in 1.2.2
+## New in 1.2.3
+
+**Check your saved mode before updating.** Under Writing → Shortcut mode, Proofread stays local. If Rewrite is saved and a cloud provider is active, pressing the shortcut immediately sends the selection to that provider and may incur charges. This also applies to existing Rewrite settings. Popup mode switches affect only the current selection. Review changes before applying them.
+
+The Linux setup wizard now checks Python compatibility for Proofread and Full. Standard CPython 3.14 is recommended. The existing 1.2.2 helper still works.
+
+## Proofread and Rewrite
 
 - Proofread catches more English run-ons, including multiple missing sentence breaks in one selection.
 - Proofreading stays on your computer, even with DeepSeek connected. Only choosing cloud **Rewrite** sends selected text to the provider. [Privacy](PRIVACY.md)
-- German and English models switch by sentence. Local dictionaries and rules handle typos, grammar and mixed phrases like “den Bug gefixt”.
+- German and English models switch by sentence. Local dictionaries and rules handle typos, grammar and Denglish phrases like “den Bug gefixt”.
 - **Proofread** checks spelling, grammar, capitalization and punctuation together. Reject individual suggestions or choose **Rewrite** to rephrase.
 
-## Install or update 1.2.2
+## Install or update 1.2.3
 
 Use Firefox 140+ on x86-64 Linux and Python 3.12–3.14 with venv. Extract the Linux setup ZIP. Leave the XPI intact. In the folder containing setup.py, run as your regular user.
 
@@ -32,7 +38,7 @@ python3 -I setup.py
 
 **Switch or update** by running the same command again. Choose **1–4** to switch, **5** to refresh the current setup from the extracted files or **6** to delete unused downloads. Switching keeps cached models and Firefox settings.
 
-**In Firefox**, open **Ctrl+Shift+A → Extensions → gear → Install Add-on From File…** and select the signed 1.2.2 XPI. When upgrading, back up under **Writing → Back up** before you start. Keep the existing add-on installed and update both the helper and extension.
+**In Firefox**, open **Ctrl+Shift+A → Extensions → gear → Install Add-on From File…** and select the signed 1.2.3 XPI. When upgrading, back up under **Writing → Back up** before you start. Keep the existing add-on installed.
 
 ## Uninstall
 

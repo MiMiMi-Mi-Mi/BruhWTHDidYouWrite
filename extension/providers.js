@@ -61,7 +61,7 @@
     const [create,privacy,billing]=links[id];
     byId('privacyLink').href=privacy;
     byId('getKey').href=create;
-    byId('warningText').textContent='Connecting activates '+names[id]+'. When you click Rewrite, your selection goes to '+names[id]+'. This is less private than local AI. Avoid sensitive text. API charges may apply.';
+    byId('warningText').textContent='Connecting activates '+names[id]+'. With Rewrite set as your shortcut mode, the shortcut immediately sends your selection to '+names[id]+'. This is less private than local AI. Avoid sensitive text. API charges may apply.';
     byId('billing').textContent=billing || '';
     if (!entry) {keyField();return;}
     byId('connectedTo').textContent='Connected to '+names[id];
